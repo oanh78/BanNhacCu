@@ -1,0 +1,276 @@
+@model BanNhacCu.Models.VwNhacCuDayDu
+@{
+    ViewData["Title"] = Model.TenNhacCu;
+    var reviews = ViewBag.Reviews as List<BanNhacCu.Models.DanhGium>;
+    var relatedProducts = ViewBag.RelatedProducts as List<BanNhacCu.Models.VwNhacCuDayDu>;
+}
+
+<link rel="stylesheet" href="~/css/product.css" />
+<link rel="stylesheet" href="~/css/cart.css" />
+
+<div class="product-details-page">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+            <span>/</span>
+            <a asp-controller="Product" asp-action="Index">Sản phẩm</a>
+            <span>/</span>
+            <span>@Model.TenNhacCu</span>
+        </nav>
+
+        <!-- Product Main Info -->
+        <div class="product-main">
+            <!-- Image Gallery -->
+            <div class="product-gallery">
+                <div class="main-image">
+                    @if (!string.IsNullOrEmpty(Model.HinhAnhChinh))
+                    {
+                        <img src="@Model.HinhAnhChinh" alt="@Model.TenNhacCu" />
+                    }
+                    else
+                    {
+                        <div class="no-image-large">🎵</div>
+                    }
+                </div>
+            </div>
+
+            <!-- Product Info -->
+            <div class="product-details-info">
+                @if (!string.IsNullOrEmpty(Model.ThuongHieu))
+                {
+                    <div class="brand-badge">@Model.ThuongHieu</div>
+                }
+
+                <h1 class="product-title">@Model.TenNhacCu</h1>
+
+                <div class="product-category-tag">
+                    <i>📂</i> @Model.TenDanhMuc
+                </div>
+
+                <!-- Rating -->
+                @if (Model.SoLuongDanhGia > 0)
+                {
+                    <div class="rating-section">
+                        <div class="stars-large">@GetStars(Model.DiemTrungBinh ?? 0)</div>
+                        <span class="rating-score">@string.Format("{0:0.0}", Model.DiemTrungBinh)</span>
+                        <span class="rating-count">(@Model.SoLuongDanhGia đánh giá)</span>
+                        <span class="views-count">
+                            <i>👁️</i> @Model.LuotXem lượt xem
+                        </span>
+                    </div>
+                }
+
+                <!-- Price -->
+                <div class="price-section">
+                    @if (Model.GiaKhuyenMai.HasValue && Model.GiaKhuyenMai < Model.Gia)
+                    {
+                        <div class="price-sale-large">@string.Format("{0:N0}₫", Model.GiaKhuyenMai)</div>
+                        <div class="price-original-large">@string.Format("{0:N0}₫", Model.Gia)</div>
+                        var discount = Math.Round((1 - (Model.GiaKhuyenMai.Value / Model.Gia)) * 100);
+                        <span class="discount-badge">Tiết kiệm @discount%</span>
+                    }
+                    else
+                    {
+                        <div class="price-current-large">@string.Format("{0:N0}₫", Model.Gia)</div>
+                    }
+                </div>
+
+                <!-- Stock Status -->
+                <div class="stock-section">
+                    @if (Model.SoLuongTon > 10)
+                    {
+                        <span class="stock-badge in-stock">
+                            <i>✓</i> Còn hàng (@Model.SoLuongTon sản phẩm)
+                        </span>
+                    }
+                    else if (Model.SoLuongTon > 0)
+                    {
+                        <span class="stock-badge low-stock">
+                            <i>⚠</i> Sắp hết hàng (Còn @Model.SoLuongTon)
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="stock-badge out-stock">
+                            <i>✗</i> Hết hàng
+                        </span>
+                    }
+                </div>
+
+                <!-- Quantity Selector -->
+                @if (Model.SoLuongTon > 0)
+                {
+                    <div class="quantity-selector">
+                        <label>Số lượng:</label>
+                        <div class="quantity-controls-large">
+                            <button type="button" class="btn-qty-minus" onclick="decreaseQuantity()">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                            </button>
+                            <input type="number" id="product-quantity" class="qty-input" value="1" min="1" max="@Model.SoLuongTon" />
+                            <button type="button" class="btn-qty-plus" onclick="increaseQuantity(@Model.SoLuongTon)">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                <!-- Actions -->
+                <div class="product-actions">
+                    <button class="btn-add-cart"
+                            onclick="addToCartFromDetails(@Model.MaNhacCu)"
+                            @(Model.SoLuongTon == 0 ? "disabled" : "")>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                        Thêm vào giỏ hàng
+                    </button>
+                    <a asp-controller="Cart" asp-action="Index" class="btn-view-cart">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        Xem giỏ hàng
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Description & Specs -->
+        <div class="product-content">
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="description">Mô tả</button>
+                <button class="tab-btn" data-tab="specs">Thông số kỹ thuật</button>
+                <button class="tab-btn" data-tab="reviews">Đánh giá (@Model.SoLuongDanhGia)</button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content active" data-tab="description">
+                @if (!string.IsNullOrEmpty(Model.MoTa))
+                {
+                    <div class="description-content">
+                        @Html.Raw(Model.MoTa.Replace("\n", "<br/>"))
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">Chưa có mô tả chi tiết cho sản phẩm này.</p>
+                }
+            </div>
+
+            <div class="tab-content" data-tab="specs">
+                @if (!string.IsNullOrEmpty(Model.ThongSoKyThuat))
+                {
+                    <div class="specs-content">
+                        @Html.Raw(Model.ThongSoKyThuat.Replace("\n", "<br/>"))
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">Chưa có thông số kỹ thuật chi tiết.</p>
+                }
+            </div>
+
+            <div class="tab-content" data-tab="reviews">
+                @if (reviews != null && reviews.Any())
+                {
+                    <div class="reviews-list">
+                        @foreach (var review in reviews)
+                        {
+                            <div class="review-item">
+                                <div class="review-header">
+                                    <div class="review-author">
+                                        <strong>@review.MaNguoiDungNavigation.HoTen</strong>
+                                        <span class="review-stars">@GetStars(review.DiemDanhGia)</span>
+                                    </div>
+                                    <div class="review-date">
+                                        @review.NgayTao.ToString("dd/MM/yyyy")
+                                    </div>
+                                </div>
+                                @if (!string.IsNullOrEmpty(review.NoiDung))
+                                {
+                                    <div class="review-content">
+                                        @review.NoiDung
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">Chưa có đánh giá nào cho sản phẩm này.</p>
+                }
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        @if (relatedProducts != null && relatedProducts.Any())
+        {
+            <div class="related-products">
+                <h2 class="section-title">Sản phẩm liên quan</h2>
+                <div class="products-grid-small">
+                    @foreach (var product in relatedProducts)
+                    {
+                        <div class="product-card-small">
+                            <a asp-action="Details" asp-route-id="@product.MaNhacCu">
+                                <div class="product-image-small">
+                                    @if (!string.IsNullOrEmpty(product.HinhAnhChinh))
+                                    {
+                                        <img src="@product.HinhAnhChinh" alt="@product.TenNhacCu" />
+                                    }
+                                    else
+                                    {
+                                        <div class="no-image-small">🎵</div>
+                                    }
+                                </div>
+                                <div class="product-info-small">
+                                    <h4>@product.TenNhacCu</h4>
+                                    <div class="price-small">
+                                        @if (product.GiaKhuyenMai.HasValue && product.GiaKhuyenMai < product.Gia)
+                                        {
+                                            <span class="sale">@string.Format("{0:N0}₫", product.GiaKhuyenMai)</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@string.Format("{0:N0}₫", product.Gia)</span>
+                                        }
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@functions {
+    string GetStars(double rating)
+    {
+        var stars = "";
+        for (int i = 1; i <= 5; i++)
+        {
+            if (i <= rating)
+                stars += "★";
+            else if (i - 0.5 <= rating)
+                stars += "★";
+            else
+                stars += "☆";
+        }
+        return stars;
+    }
+}
+
+@section Scripts {
+    <script src="~/js/product.js"></script>
+}

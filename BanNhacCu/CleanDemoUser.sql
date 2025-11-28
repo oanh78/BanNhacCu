@@ -1,0 +1,1 @@
+DELETE FROM ChiTietGioHang WHERE MaGioHang IN (SELECT MaGioHang FROM GioHang WHERE MaNguoiDung IN (SELECT MaNguoiDung FROM NguoiDung WHERE Email = 'guest@demo.com')); DELETE FROM GioHang WHERE MaNguoiDung IN (SELECT MaNguoiDung FROM NguoiDung WHERE Email = 'guest@demo.com'); DELETE FROM NguoiDung WHERE Email = 'guest@demo.com' OR TenDangNhap IS NULL;
