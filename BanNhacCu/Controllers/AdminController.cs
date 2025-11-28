@@ -321,7 +321,7 @@ public class AdminController : Controller
             {
                 MaNhacCu = g.Key,
                 SoLuongBan = g.Sum(c => c.SoLuong),
-                DoanhThu = g.Sum(c => c.SoLuong * c.GiaTaiThoiDiem)
+                DoanhThu = g.Sum(c => c.SoLuong * c.DonGia)
             })
             .OrderByDescending(x => x.SoLuongBan)
             .Take(10)
@@ -330,7 +330,8 @@ public class AdminController : Controller
 
         // Thống kê theo danh mục
         var categoryStats = await _context.NhacCus
-            .GroupBy(p => p.MaDanhMucNavigation.TenDanhMuc)
+            .Include(p => p.MaDanhMucNavigation)
+            .GroupBy(p => p.MaDanhMucNavigation!.TenDanhMuc)
             .Select(g => new
             {
                 Category = g.Key,
