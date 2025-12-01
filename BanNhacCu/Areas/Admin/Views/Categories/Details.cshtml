@@ -1,0 +1,266 @@
+@model BanNhacCu.Models.DanhMuc
+@{
+    ViewData["Title"] = "Chi tiết danh mục";
+    var avgRating = Model.NhacCus.Any() && Model.NhacCus.SelectMany(n => n.DanhGia).Any()
+        ? Model.NhacCus.SelectMany(n => n.DanhGia).Average(d => d.DiemDanhGia)
+        : 0;
+}
+
+<div class="admin-content">
+    <!-- Content Header -->
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-folder-open"></i> Chi tiết danh mục
+            </h1>
+            <p class="page-subtitle-modern">Mã DM: #@Model.MaDanhMuc - @Model.TenDanhMuc</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-area="Admin" asp-controller="Categories" asp-action="Edit" asp-route-id="@Model.MaDanhMuc" class="btn-modern btn-modern-primary">
+                <i class="fas fa-edit"></i> Sửa
+            </a>
+            <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="btn-modern btn-modern-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Left Column: Info & Products -->
+        <div class="col-lg-8">
+            <!-- Category Info Card -->
+            <div class="details-card mb-4">
+                <div class="details-card-header">
+                    <i class="fas fa-info-circle"></i> Thông tin danh mục
+                </div>
+                <div class="details-card-body">
+                    <div class="detail-row">
+                        <span class="detail-label">Tên danh mục:</span>
+                        <span class="detail-value"><strong>@Model.TenDanhMuc</strong></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Mô tả:</span>
+                        <span class="detail-value">
+                            @if (!string.IsNullOrEmpty(Model.MoTa))
+                            {
+                                @Model.MoTa
+                            }
+                            else
+                            {
+                                <span class="text-muted">Chưa có mô tả</span>
+                            }
+                        </span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Trạng thái:</span>
+                        <span class="detail-value">
+                            <span class="status-badge status-@(Model.TrangThai ? "active" : "inactive")">
+                                @(Model.TrangThai ? "Hoạt động" : "Ngừng hoạt động")
+                            </span>
+                        </span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Ngày tạo:</span>
+                        <span class="detail-value">@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products List -->
+            <div class="details-card">
+                <div class="details-card-header">
+                    <div>
+                        <i class="fas fa-box"></i> Sản phẩm trong danh mục
+                        <span class="badge bg-primary ms-2">@Model.NhacCus.Count</span>
+                    </div>
+                    @if (Model.NhacCus.Any())
+                    {
+                        <a asp-area="Admin" asp-controller="Products" asp-action="Index" asp-route-categoryId="@Model.MaDanhMuc"
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-external-link-alt"></i> Xem tất cả
+                        </a>
+                    }
+                </div>
+                <div class="details-card-body p-0">
+                    @if (!Model.NhacCus.Any())
+                    {
+                        <div class="empty-state">
+                            <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                            <p class="text-muted mb-3">Chưa có sản phẩm nào trong danh mục này</p>
+                            <a asp-area="Admin" asp-controller="Products" asp-action="Create" class="btn-modern btn-modern-primary">
+                                <i class="fas fa-plus"></i> Thêm sản phẩm đầu tiên
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Hình</th>
+                                        <th>Tên sản phẩm</th>
+                                        <th>Giá</th>
+                                        <th>Tồn kho</th>
+                                        <th>Lượt xem</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var product in Model.NhacCus.OrderByDescending(n => n.LuotXem).Take(10))
+                                    {
+                                        <tr>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(product.HinhAnhChinh))
+                                                {
+                                                    <img src="@product.HinhAnhChinh" alt="@product.TenNhacCu"
+                                                         style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;" />
+                                                }
+                                                else
+                                                {
+                                                    <div style="width: 50px; height: 50px; background: #f0f0f0; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                                        <i class="fas fa-image text-muted"></i>
+                                                    </div>
+                                                }
+                                            </td>
+                                            <td>
+                                                <strong>@product.TenNhacCu</strong>
+                                            </td>
+                                            <td>
+                                                @if (product.GiaKhuyenMai.HasValue && product.GiaKhuyenMai < product.Gia)
+                                                {
+                                                    <strong class="text-danger">@string.Format("{0:N0}₫", product.GiaKhuyenMai)</strong>
+                                                }
+                                                else
+                                                {
+                                                    <strong>@string.Format("{0:N0}₫", product.Gia)</strong>
+                                                }
+                                            </td>
+                                            <td>
+                                                <span class="stock-badge stock-@(product.SoLuongTon > 10 ? "high" : product.SoLuongTon > 0 ? "medium" : "low")">
+                                                    @product.SoLuongTon
+                                                </span>
+                                            </td>
+                                            <td>@product.LuotXem</td>
+                                            <td>
+                                                <span class="status-badge status-@(product.TrangThai ? "active" : "inactive")">
+                                                    @(product.TrangThai ? "Bán" : "Ngừng")
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@product.MaNhacCu"
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        @if (Model.NhacCus.Count > 10)
+                        {
+                            <div class="p-3 text-center bg-light">
+                                <small class="text-muted">Hiển thị 10/@Model.NhacCus.Count sản phẩm</small>
+                                <a asp-area="Admin" asp-controller="Products" asp-action="Index" asp-route-categoryId="@Model.MaDanhMuc"
+                                   class="btn btn-sm btn-link">
+                                    Xem tất cả →
+                                </a>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Image & Stats -->
+        <div class="col-lg-4">
+            <!-- Category Image -->
+            <div class="details-card mb-4">
+                <div class="details-card-header">
+                    <i class="fas fa-image"></i> Hình ảnh
+                </div>
+                <div class="details-card-body text-center">
+                    @if (!string.IsNullOrEmpty(Model.HinhAnh))
+                    {
+                        <img src="@Model.HinhAnh" alt="@Model.TenDanhMuc" class="img-fluid rounded" style="max-height: 300px;" />
+                    }
+                    else
+                    {
+                        <div class="no-image-placeholder py-5">
+                            <i class="fas fa-folder fa-5x text-muted"></i>
+                            <p class="text-muted mt-3">Chưa có hình ảnh</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="details-card mb-4">
+                <div class="details-card-header">
+                    <i class="fas fa-chart-bar"></i> Thống kê
+                </div>
+                <div class="details-card-body">
+                    <div class="stat-item">
+                        <div class="stat-item-label">
+                            <i class="fas fa-box text-primary"></i> Sản phẩm
+                        </div>
+                        <div class="stat-item-value">@Model.NhacCus.Count</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-item-label">
+                            <i class="fas fa-eye text-info"></i> Tổng lượt xem
+                        </div>
+                        <div class="stat-item-value">@Model.NhacCus.Sum(n => n.LuotXem)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-item-label">
+                            <i class="fas fa-star text-warning"></i> Đánh giá TB
+                        </div>
+                        <div class="stat-item-value">@avgRating.ToString("F1") <i class="fas fa-star text-warning"></i></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-item-label">
+                            <i class="fas fa-warehouse text-success"></i> Tồn kho
+                        </div>
+                        <div class="stat-item-value">@Model.NhacCus.Sum(n => n.SoLuongTon)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="details-card">
+                <div class="details-card-header">
+                    <i class="fas fa-cog"></i> Thao tác
+                </div>
+                <div class="details-card-body">
+                    <a asp-area="Admin" asp-controller="Categories" asp-action="Edit" asp-route-id="@Model.MaDanhMuc"
+                       class="btn btn-warning w-100 mb-2">
+                        <i class="fas fa-edit"></i> Sửa danh mục
+                    </a>
+
+                    @if (Model.TrangThai)
+                    {
+                        <form asp-area="Admin" asp-controller="Categories" asp-action="Delete" asp-route-id="@Model.MaDanhMuc"
+                              method="post" onsubmit="return confirm('Bạn có chắc muốn xóa danh mục này?\n\nDanh mục có @Model.NhacCus.Count sản phẩm sẽ bị ẩn (soft delete).');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger w-100 mb-2">
+                                <i class="fas fa-trash"></i> Xóa danh mục
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-area="Admin" asp-controller="Categories" asp-action="Restore" asp-route-id="@Model.MaDanhMuc" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-success w-100 mb-2">
+                                <i class="fas fa-undo"></i> Khôi phục
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

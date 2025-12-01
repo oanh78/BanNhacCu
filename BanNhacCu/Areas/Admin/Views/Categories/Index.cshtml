@@ -1,0 +1,215 @@
+@model IEnumerable<BanNhacCu.Models.DanhMuc>
+@{
+    ViewData["Title"] = "Quản lý danh mục";
+    var totalCategories = Model.Count();
+    var activeCategories = Model.Count(c => c.TrangThai);
+    var totalProducts = Model.Sum(c => c.NhacCus.Count);
+    var avgProductsPerCategory = totalCategories > 0 ? (int)Math.Round((double)totalProducts / totalCategories) : 0;
+}
+
+<div class="admin-content">
+    <!-- Content Header -->
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-folder-open"></i> Quản lý danh mục
+            </h1>
+            <p class="page-subtitle-modern">Quản lý danh mục sản phẩm trong hệ thống</p>
+        </div>
+        <div>
+            <a asp-area="Admin" asp-controller="Categories" asp-action="Create" class="btn-modern btn-modern-primary">
+                <i class="fas fa-plus-circle"></i> Thêm danh mục mới
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid-categories">
+        <div class="stat-card-category">
+            <div class="stat-icon-category bg-primary">
+                <i class="fas fa-folder"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value-category">@totalCategories</div>
+                <div class="stat-label-category">Tổng danh mục</div>
+            </div>
+        </div>
+
+        <div class="stat-card-category">
+            <div class="stat-icon-category bg-success">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value-category">@activeCategories</div>
+                <div class="stat-label-category">Đang hoạt động</div>
+            </div>
+        </div>
+
+        <div class="stat-card-category">
+            <div class="stat-icon-category bg-info">
+                <i class="fas fa-box"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value-category">@totalProducts</div>
+                <div class="stat-label-category">Tổng sản phẩm</div>
+            </div>
+        </div>
+
+        <div class="stat-card-category">
+            <div class="stat-icon-category bg-warning">
+                <i class="fas fa-chart-bar"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value-category">@avgProductsPerCategory</div>
+                <div class="stat-label-category">TB sản phẩm/danh mục</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Categories Table -->
+    <div class="categories-table-card">
+        <div class="table-card-header">
+            <div>
+                <h5 class="table-card-title">
+                    <i class="fas fa-list"></i> Danh sách danh mục
+                </h5>
+                <p class="table-card-subtitle">Hiển thị @totalCategories danh mục</p>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="categories-table">
+                <thead>
+                    <tr>
+                        <th class="col-id">Mã DM</th>
+                        <th class="col-image">Hình ảnh</th>
+                        <th class="col-name">Tên danh mục</th>
+                        <th class="col-description">Mô tả</th>
+                        <th class="col-products">Sản phẩm</th>
+                        <th class="col-status">Trạng thái</th>
+                        <th class="col-date">Ngày tạo</th>
+                        <th class="col-actions">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">Chưa có danh mục nào</p>
+                                <a asp-area="Admin" asp-controller="Categories" asp-action="Create" class="btn-modern btn-modern-primary mt-3">
+                                    <i class="fas fa-plus"></i> Tạo danh mục đầu tiên
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var category in Model)
+                        {
+                            <tr class="category-row @(!category.TrangThai ? "inactive-category" : "")">
+                                <td class="col-id">
+                                    <span class="category-id">#@category.MaDanhMuc</span>
+                                </td>
+                                <td class="col-image">
+                                    @if (!string.IsNullOrEmpty(category.HinhAnh))
+                                    {
+                                        <div class="category-image">
+                                            <img src="@category.HinhAnh" alt="@category.TenDanhMuc" />
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="category-image no-image">
+                                            <i class="fas fa-folder"></i>
+                                        </div>
+                                    }
+                                </td>
+                                <td class="col-name">
+                                    <strong class="category-name">@category.TenDanhMuc</strong>
+                                </td>
+                                <td class="col-description">
+                                    @if (!string.IsNullOrEmpty(category.MoTa))
+                                    {
+                                        <span class="category-desc">
+                                            @(category.MoTa.Length > 60 ? category.MoTa.Substring(0, 60) + "..." : category.MoTa)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="col-products">
+                                    <a asp-area="Admin" asp-controller="Categories" asp-action="Details" asp-route-id="@category.MaDanhMuc"
+                                       class="products-count-badge">
+                                        <i class="fas fa-box"></i> @category.NhacCus.Count
+                                    </a>
+                                </td>
+                                <td class="col-status">
+                                    <span class="status-badge status-@(category.TrangThai ? "active" : "inactive")">
+                                        @(category.TrangThai ? "Hoạt động" : "Ngừng")
+                                    </span>
+                                </td>
+                                <td class="col-date">
+                                    <span class="category-date">@category.NgayTao.ToString("dd/MM/yyyy")</span>
+                                </td>
+                                <td class="col-actions">
+                                    <div class="action-buttons">
+                                        <a asp-area="Admin" asp-controller="Categories" asp-action="Details" asp-route-id="@category.MaDanhMuc"
+                                           class="btn-action btn-action-view" title="Xem chi tiết">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a asp-area="Admin" asp-controller="Categories" asp-action="Edit" asp-route-id="@category.MaDanhMuc"
+                                           class="btn-action btn-action-edit" title="Sửa">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        @if (category.TrangThai)
+                                        {
+                                            <button type="button" class="btn-action btn-action-delete" title="Xóa"
+                                                    onclick="confirmDelete(@category.MaDanhMuc, '@category.TenDanhMuc', @category.NhacCus.Count)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <form asp-area="Admin" asp-controller="Categories" asp-action="Restore" asp-route-id="@category.MaDanhMuc" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn-action btn-action-restore" title="Khôi phục">
+                                                    <i class="fas fa-undo"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<form id="deleteForm" method="post" style="display: none;">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+    <script>
+        function confirmDelete(id, name, productCount) {
+            let message = `⚠️ Xác nhận xóa danh mục\n\nBạn có chắc muốn xóa danh mục "${name}"?`;
+
+            if (productCount > 0) {
+                message += `\n\n⚠️ Cảnh báo: Danh mục này có ${productCount} sản phẩm!\nViệc xóa sẽ ẩn danh mục này khỏi website (soft delete).`;
+            }
+
+            if (confirm(message)) {
+                const form = document.getElementById('deleteForm');
+                form.action = '/admin/categories/delete/' + id;
+                form.submit();
+            }
+        }
+    </script>
+}

@@ -34,6 +34,9 @@ builder.Services.AddSession(options =>
 // Add UserRegistrationService
 builder.Services.AddScoped<UserRegistrationService>();
 
+// Add PasswordHasher for NguoiDung model
+builder.Services.AddScoped<IPasswordHasher<NguoiDung>, PasswordHasher<NguoiDung>>();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -77,9 +80,30 @@ app.UseSession();
 
 app.UseAuthorization();
 
+// =============================================
+// AREA ROUTING - Admin & Customer
+// =============================================
+
+// Admin Area Routing: /admin, /admin/products, /admin/orders, etc.
 app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    name: "admin",
+    pattern: "admin/{controller=Dashboard}/{action=Index}/{id?}",
+    defaults: new { area = "Admin" });
+
+// Root Controllers Routing: /account/login, /account/register, /manager, etc.
+// QUAN TRỌNG: Đặt TRƯỚC Customer Area để Account/Manager không bị Customer Area bắt
+app.MapControllerRoute(
+    name: "rootControllers",
+    pattern: "{controller}/{action=Index}/{id?}",
+    constraints: new { controller = "Account|Manager" });
+
+// Customer Area Routing: /, /products, /cart, etc.
+app.MapControllerRoute(
+    name: "customer",
+    pattern: "{controller=Home}/{action=Index}/{id?}",
+    defaults: new { area = "Customer" });
+
+// Identity Razor Pages (Login, Register từ Areas/Identity)
 app.MapRazorPages();
 
 app.Run();

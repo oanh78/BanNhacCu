@@ -1,0 +1,322 @@
+@model List<BanNhacCu.Models.DonHang>
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+}
+
+<div class="admin-content">
+    <!-- Content Header -->
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-shopping-cart"></i> Quản lý đơn hàng
+            </h1>
+            <p class="page-subtitle-modern">Theo dõi và xử lý đơn hàng trong hệ thống</p>
+        </div>
+        <div>
+            <a asp-area="Admin" asp-controller="Orders" asp-action="Create" class="btn-modern btn-modern-primary">
+                <i class="fas fa-plus-circle"></i> Thêm đơn hàng mới
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid-orders">
+        <div class="stat-card-order stat-card-primary">
+            <div class="stat-icon-order">
+                <i class="fas fa-receipt"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value-order">@ViewBag.TotalOrders</div>
+                <div class="stat-label-order">Tổng đơn hàng</div>
+            </div>
+        </div>
+
+        <div class="stat-card-order stat-card-warning">
+            <div class="stat-icon-order">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value-order">@ViewBag.PendingOrders</div>
+                <div class="stat-label-order">Chờ xác nhận</div>
+            </div>
+        </div>
+
+        <div class="stat-card-order stat-card-success">
+            <div class="stat-icon-order">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value-order">@ViewBag.CompletedOrders</div>
+                <div class="stat-label-order">Đã hoàn thành</div>
+            </div>
+        </div>
+
+        <div class="stat-card-order stat-card-info">
+            <div class="stat-icon-order">
+                <i class="fas fa-check-double"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value-order">@ViewBag.ConfirmedOrders</div>
+                <div class="stat-label-order">Đã xác nhận</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="filter-card">
+        <div class="filter-card-header">
+            <i class="fas fa-filter"></i> Bộ lọc đơn hàng
+        </div>
+        <div class="filter-card-body">
+            <form asp-area="Admin" asp-controller="Orders" asp-action="Index" method="get" class="filter-form-orders">
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-tasks"></i> Trạng thái
+                    </label>
+                    <select name="status" class="filter-select">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="ChoXacNhan" selected="@(ViewBag.Status == "ChoXacNhan")">⏳ Chờ xác nhận</option>
+                        <option value="DaXacNhan" selected="@(ViewBag.Status == "DaXacNhan")">✅ Đã xác nhận</option>
+                        <option value="DangGiao" selected="@(ViewBag.Status == "DangGiao")">🚚 Đang giao</option>
+                        <option value="DaGiao" selected="@(ViewBag.Status == "DaGiao")">📦 Đã giao</option>
+                        <option value="DaHuy" selected="@(ViewBag.Status == "DaHuy")">❌ Đã hủy</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-calendar-alt"></i> Từ ngày
+                    </label>
+                    <input type="date" name="fromDate" value="@ViewBag.FromDate" class="filter-input" />
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-calendar-check"></i> Đến ngày
+                    </label>
+                    <input type="date" name="toDate" value="@ViewBag.ToDate" class="filter-input" />
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-search"></i> Tìm kiếm
+                    </label>
+                    <input type="text" name="search" value="@ViewBag.Search"
+                           class="filter-input" placeholder="Mã ĐH, tên khách hàng..." />
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn-modern btn-modern-primary">
+                        <i class="fas fa-search"></i> Lọc
+                    </button>
+                    <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="btn-modern btn-modern-secondary">
+                        <i class="fas fa-redo"></i> Đặt lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="orders-table-card">
+        <div class="table-card-header">
+            <div>
+                <h5 class="table-card-title">
+                    <i class="fas fa-list"></i> Danh sách đơn hàng
+                </h5>
+                <p class="table-card-subtitle">Hiển thị @Model.Count đơn hàng</p>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th class="col-order-code">Mã đơn hàng</th>
+                        <th class="col-customer">Khách hàng</th>
+                        <th class="col-phone">Điện thoại</th>
+                        <th class="col-total">Tổng tiền</th>
+                        <th class="col-payment">Thanh toán</th>
+                        <th class="col-order-status">Trạng thái ĐH</th>
+                        <th class="col-date">Ngày đặt</th>
+                        <th class="col-actions">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">Không tìm thấy đơn hàng nào</p>
+                                <small class="text-muted">Thử thay đổi bộ lọc hoặc tìm kiếm</small>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var order in Model)
+                        {
+                            <tr class="order-row order-status-@order.TrangThaiDonHang">
+                                <td class="col-order-code">
+                                    <a asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@order.MaDonHang"
+                                       class="order-code-link">
+                                        <strong>#@order.MaDonHangCode</strong>
+                                    </a>
+                                </td>
+                                <td class="col-customer">
+                                    <div class="customer-info">
+                                        <strong class="customer-name">@order.TenNguoiNhan</strong>
+                                        <small class="customer-email">@order.MaNguoiDungNavigation?.Email</small>
+                                    </div>
+                                </td>
+                                <td class="col-phone">
+                                    <span class="phone-number">@order.SoDienThoaiNhan</span>
+                                </td>
+                                <td class="col-total">
+                                    <div class="order-price">
+                                        <strong class="total-amount">@string.Format("{0:N0}₫", order.TongThanhToan)</strong>
+                                        @if (order.PhiVanChuyen > 0)
+                                        {
+                                            <small class="shipping-fee">
+                                                (+ @string.Format("{0:N0}₫", order.PhiVanChuyen) ship)
+                                            </small>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="col-payment">
+                                    @if (order.TrangThaiThanhToan == "DaThanhToan")
+                                    {
+                                        <span class="payment-badge payment-paid">
+                                            <i class="fas fa-check"></i> Đã TT
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="payment-badge payment-unpaid">
+                                            <i class="fas fa-clock"></i> Chưa TT
+                                        </span>
+                                    }
+                                </td>
+                                <td class="col-order-status">
+                                    @{
+                                        var statusClass = order.TrangThaiDonHang switch
+                                        {
+                                            "ChoXacNhan" => "order-status-pending",
+                                            "DaXacNhan" => "order-status-confirmed",
+                                            "DangGiao" => "order-status-shipping",
+                                            "DaGiao" => "order-status-completed",
+                                            "DaHuy" => "order-status-cancelled",
+                                            _ => "order-status-default"
+                                        };
+
+                                        var statusText = order.TrangThaiDonHang switch
+                                        {
+                                            "ChoXacNhan" => "Chờ xác nhận",
+                                            "DaXacNhan" => "Đã xác nhận",
+                                            "DangGiao" => "Đang giao",
+                                            "DaGiao" => "Đã giao",
+                                            "DaHuy" => "Đã hủy",
+                                            _ => order.TrangThaiDonHang
+                                        };
+                                    }
+                                    <span class="order-status-badge @statusClass">
+                                        @statusText
+                                    </span>
+                                </td>
+                                <td class="col-date">
+                                    <div class="order-date">
+                                        <strong>@order.NgayDat.ToString("dd/MM/yyyy")</strong>
+                                        <small>@order.NgayDat.ToString("HH:mm")</small>
+                                    </div>
+                                </td>
+                                <td class="col-actions">
+                                    <div class="action-buttons">
+                                        <a asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@order.MaDonHang"
+                                           class="btn-action btn-action-view" title="Xem chi tiết">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        @if (order.TrangThaiDonHang != "DaGiao" && order.TrangThaiDonHang != "DaHuy")
+                                        {
+                                            <a asp-area="Admin" asp-controller="Orders" asp-action="Edit" asp-route-id="@order.MaDonHang"
+                                               class="btn-action btn-action-edit" title="Sửa">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        }
+                                        @if (order.TrangThaiDonHang == "ChoXacNhan")
+                                        {
+                                            <form asp-area="Admin" asp-controller="Orders" asp-action="Confirm" asp-route-id="@order.MaDonHang"
+                                                  method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn-action btn-action-confirm" title="Xác nhận">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (ViewBag.TotalPages > 1)
+        {
+            <div class="pagination-wrapper">
+                <div class="pagination-info">
+                    Trang @ViewBag.CurrentPage / @ViewBag.TotalPages
+                </div>
+                <nav>
+                    <ul class="pagination-modern">
+                        @if (ViewBag.CurrentPage > 1)
+                        {
+                            <li>
+                                <a class="pagination-btn"
+                                   asp-area="Admin"
+                                   asp-controller="Orders"
+                                   asp-action="Index"
+                                   asp-route-page="@(ViewBag.CurrentPage - 1)"
+                                   asp-route-status="@ViewBag.Status"
+                                   asp-route-fromDate="@ViewBag.FromDate"
+                                   asp-route-toDate="@ViewBag.ToDate"
+                                   asp-route-search="@ViewBag.Search">
+                                    <i class="fas fa-chevron-left"></i> Trước
+                                </a>
+                            </li>
+                        }
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <li>
+                                <a class="pagination-btn @(i == ViewBag.CurrentPage ? "active" : "")"
+                                   asp-area="Admin"
+                                   asp-controller="Orders"
+                                   asp-action="Index"
+                                   asp-route-page="@i"
+                                   asp-route-status="@ViewBag.Status"
+                                   asp-route-fromDate="@ViewBag.FromDate"
+                                   asp-route-toDate="@ViewBag.ToDate"
+                                   asp-route-search="@ViewBag.Search">
+                                    @i
+                                </a>
+                            </li>
+                        }
+                        @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                        {
+                            <li>
+                                <a class="pagination-btn"
+                                   asp-area="Admin"
+                                   asp-controller="Orders"
+                                   asp-action="Index"
+                                   asp-route-page="@(ViewBag.CurrentPage + 1)"
+                                   asp-route-status="@ViewBag.Status"
+                                   asp-route-fromDate="@ViewBag.FromDate"
+                                   asp-route-toDate="@ViewBag.ToDate"
+                                   asp-route-search="@ViewBag.Search">
+                                    Sau <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            </div>
+        }
+    </div>
+</div>

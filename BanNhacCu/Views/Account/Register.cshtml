@@ -57,7 +57,7 @@
                     <p>Điền thông tin để tạo tài khoản mới</p>
                 </div>
 
-                <form asp-action="Register" method="post" class="auth-form">
+                <form asp-area="" asp-controller="Account" asp-action="Register" method="post" class="auth-form">
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
                     <!-- Họ và tên -->
@@ -157,7 +157,7 @@
                     </div>
 
                     <div class="register-prompt">
-                        <p>Đã có tài khoản? <a asp-action="Login" class="register-link">Đăng nhập ngay</a></p>
+                        <p>Đã có tài khoản? <a asp-area="" asp-controller="Account" asp-action="Login" class="register-link">Đăng nhập ngay</a></p>
                     </div>
                 </form>
 

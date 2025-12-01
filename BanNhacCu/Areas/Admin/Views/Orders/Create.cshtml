@@ -1,0 +1,397 @@
+@{
+    ViewData["Title"] = "Tạo đơn hàng mới";
+    var customers = ViewBag.Customers as List<BanNhacCu.Models.NguoiDung>;
+    var products = ViewBag.Products as List<BanNhacCu.Models.NhacCu>;
+}
+
+<div class="admin-content">
+    <!-- Content Header -->
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-cart-plus"></i> Tạo đơn hàng mới
+            </h1>
+            <p class="page-subtitle-modern">Tạo đơn hàng thủ công cho khách hàng (điện thoại, tại cửa hàng)</p>
+        </div>
+        <div>
+            <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="btn-modern btn-modern-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <form asp-area="Admin" asp-controller="Orders" asp-action="Create" method="post" id="createOrderForm">
+        @Html.AntiForgeryToken()
+
+        <div class="row">
+            <!-- Left Column: Customer & Shipping -->
+            <div class="col-lg-8">
+                <!-- Customer Selection -->
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-user"></i> Thông tin khách hàng
+                    </div>
+                    <div class="form-card-body">
+                        <div class="mb-3">
+                            <label class="form-label-modern">
+                                Chọn khách hàng <span class="text-danger">*</span>
+                            </label>
+                            <select name="MaNguoiDung" id="customerSelect" class="form-select-modern" required onchange="loadCustomerInfo()">
+                                <option value="">-- Chọn khách hàng --</option>
+                                @if (customers != null)
+                                {
+                                    foreach (var customer in customers)
+                                    {
+                                        <option value="@customer.MaNguoiDung"
+                                                data-hoten="@customer.HoTen"
+                                                data-phone="@customer.SoDienThoai"
+                                                data-address="@customer.DiaChi">
+                                            @customer.HoTen - @customer.Email
+                                        </option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label-modern">
+                                    Tên người nhận <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" name="TenNguoiNhan" id="tenNguoiNhan" class="form-input-modern" required />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label-modern">
+                                    Số điện thoại <span class="text-danger">*</span>
+                                </label>
+                                <input type="tel" name="SoDienThoaiNhan" id="soDienThoai" class="form-input-modern" required />
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label-modern">
+                                    Địa chỉ giao hàng <span class="text-danger">*</span>
+                                </label>
+                                <textarea name="DiaChiGiaoHang" id="diaChiGiaoHang" class="form-textarea-modern" rows="3" required></textarea>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label-modern">
+                                    Phương thức thanh toán <span class="text-danger">*</span>
+                                </label>
+                                <select name="PhuongThucThanhToan" class="form-select-modern" required>
+                                    <option value="COD">Thanh toán khi nhận hàng (COD)</option>
+                                    <option value="ChuyenKhoan">Chuyển khoản ngân hàng</option>
+                                    <option value="TienMat">Tiền mặt</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label-modern">
+                                    Phí vận chuyển (₫)
+                                </label>
+                                <input type="number" name="PhiVanChuyen" id="phiVanChuyen" class="form-input-modern" value="0" step="1000" min="0" onchange="calculateTotal()" />
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label-modern">
+                                    Ghi chú
+                                </label>
+                                <textarea name="GhiChu" class="form-textarea-modern" rows="2" placeholder="Ghi chú cho đơn hàng (không bắt buộc)"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Products Selection -->
+                <div class="form-card">
+                    <div class="form-card-header">
+                        <div class="d-flex justify-content-between align-items-center w-100">
+                            <div>
+                                <i class="fas fa-box"></i> Sản phẩm đặt hàng
+                            </div>
+                            <button type="button" class="btn-add-product" onclick="addProductRow()">
+                                <i class="fas fa-plus"></i> Thêm sản phẩm
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-card-body p-0">
+                        <div class="table-responsive">
+                            <table class="products-selection-table" id="productsTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 40%;">Sản phẩm</th>
+                                        <th style="width: 15%;">Đơn giá</th>
+                                        <th style="width: 15%;">Số lượng</th>
+                                        <th style="width: 20%;">Thành tiền</th>
+                                        <th style="width: 10%;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productRows">
+                                    <!-- Product rows will be added dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="empty-products" id="emptyProducts">
+                            <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Chưa có sản phẩm nào</p>
+                            <button type="button" class="btn-modern btn-modern-primary" onclick="addProductRow()">
+                                <i class="fas fa-plus"></i> Thêm sản phẩm đầu tiên
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Summary & Actions -->
+            <div class="col-lg-4">
+                <!-- Order Summary -->
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-receipt"></i> Tổng đơn hàng
+                    </div>
+                    <div class="form-card-body">
+                        <div class="order-summary-create">
+                            <div class="summary-row">
+                                <span>Tạm tính:</span>
+                                <strong id="tongTienDisplay">0₫</strong>
+                            </div>
+                            <div class="summary-row">
+                                <span>Phí vận chuyển:</span>
+                                <strong id="phiVanChuyenDisplay">0₫</strong>
+                            </div>
+                            <div class="summary-row summary-total">
+                                <span>Tổng thanh toán:</span>
+                                <strong id="tongThanhToanDisplay" class="text-primary">0₫</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions-card">
+                    <button type="submit" class="btn-form-submit">
+                        <i class="fas fa-check-circle"></i> Tạo đơn hàng
+                    </button>
+                    <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="btn-form-cancel">
+                        <i class="fas fa-times-circle"></i> Hủy bỏ
+                    </a>
+                </div>
+
+                <!-- Tips -->
+                <div class="tips-card mt-4">
+                    <div class="tips-header">
+                        <i class="fas fa-lightbulb"></i> Lưu ý
+                    </div>
+                    <div class="tips-body">
+                        <ul class="tips-list">
+                            <li>Chọn khách hàng để tự động điền thông tin</li>
+                            <li>Thêm nhiều sản phẩm bằng button "Thêm sản phẩm"</li>
+                            <li>Tổng tiền tự động tính khi thay đổi</li>
+                            <li>Tồn kho sẽ tự động trừ khi tạo đơn</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Hidden template for product row -->
+<template id="productRowTemplate">
+    <tr class="product-row-item">
+        <td>
+            <select class="form-select-modern product-select" onchange="updateProductPrice(this)" required>
+                <option value="">-- Chọn sản phẩm --</option>
+                @if (products != null)
+                {
+                    foreach (var product in products)
+                    {
+                        <option value="@product.MaNhacCu"
+                                data-price="@(product.GiaKhuyenMai ?? product.Gia)"
+                                data-stock="@product.SoLuongTon"
+                                data-name="@product.TenNhacCu">
+                            @product.TenNhacCu (@product.MaDanhMucNavigation?.TenDanhMuc) - Tồn: @product.SoLuongTon
+                        </option>
+                    }
+                }
+            </select>
+        </td>
+        <td>
+            <span class="product-price">0₫</span>
+        </td>
+        <td>
+            <input type="number" class="form-input-modern quantity-input" value="1" min="1" onchange="calculateRowTotal(this)" required />
+        </td>
+        <td>
+            <strong class="row-total">0₫</strong>
+        </td>
+        <td>
+            <button type="button" class="btn-remove-product" onclick="removeProductRow(this)" title="Xóa">
+                <i class="fas fa-trash"></i>
+            </button>
+        </td>
+    </tr>
+</template>
+
+@section Scripts {
+    <script>
+        let productRowCount = 0;
+
+        // Load customer info when selected
+        function loadCustomerInfo() {
+            const select = document.getElementById('customerSelect');
+            const option = select.options[select.selectedIndex];
+
+            if (option.value) {
+                document.getElementById('tenNguoiNhan').value = option.dataset.hoten || '';
+                document.getElementById('soDienThoai').value = option.dataset.phone || '';
+                document.getElementById('diaChiGiaoHang').value = option.dataset.address || '';
+            } else {
+                document.getElementById('tenNguoiNhan').value = '';
+                document.getElementById('soDienThoai').value = '';
+                document.getElementById('diaChiGiaoHang').value = '';
+            }
+        }
+
+        // Add product row
+        function addProductRow() {
+            const template = document.getElementById('productRowTemplate');
+            const clone = template.content.cloneNode(true);
+            const tbody = document.getElementById('productRows');
+
+            tbody.appendChild(clone);
+            productRowCount++;
+
+            updateEmptyState();
+            calculateTotal();
+        }
+
+        // Remove product row
+        function removeProductRow(button) {
+            const row = button.closest('tr');
+            row.remove();
+            productRowCount--;
+
+            updateEmptyState();
+            calculateTotal();
+        }
+
+        // Update product price when selected
+        function updateProductPrice(select) {
+            const row = select.closest('tr');
+            const option = select.options[select.selectedIndex];
+            const price = parseFloat(option.dataset.price) || 0;
+            const stock = parseInt(option.dataset.stock) || 0;
+
+            const priceDisplay = row.querySelector('.product-price');
+            const quantityInput = row.querySelector('.quantity-input');
+
+            priceDisplay.textContent = price.toLocaleString('vi-VN') + '₫';
+            quantityInput.max = stock;
+
+            calculateRowTotal(quantityInput);
+        }
+
+        // Calculate row total
+        function calculateRowTotal(input) {
+            const row = input.closest('tr');
+            const select = row.querySelector('.product-select');
+            const option = select.options[select.selectedIndex];
+            const price = parseFloat(option.dataset.price) || 0;
+            const quantity = parseInt(input.value) || 0;
+            const stock = parseInt(option.dataset.stock) || 0;
+
+            // Validate stock
+            if (quantity > stock) {
+                alert(`Chỉ còn ${stock} sản phẩm trong kho!`);
+                input.value = stock;
+                return;
+            }
+
+            const total = price * quantity;
+            const totalDisplay = row.querySelector('.row-total');
+            totalDisplay.textContent = total.toLocaleString('vi-VN') + '₫';
+
+            calculateTotal();
+        }
+
+        // Calculate order total
+        function calculateTotal() {
+            let tongTien = 0;
+
+            document.querySelectorAll('.product-row-item').forEach(row => {
+                const select = row.querySelector('.product-select');
+                const option = select.options[select.selectedIndex];
+                const price = parseFloat(option.dataset.price) || 0;
+                const quantity = parseInt(row.querySelector('.quantity-input').value) || 0;
+
+                tongTien += price * quantity;
+            });
+
+            const phiVanChuyen = parseFloat(document.getElementById('phiVanChuyen').value) || 0;
+            const tongThanhToan = tongTien + phiVanChuyen;
+
+            document.getElementById('tongTienDisplay').textContent = tongTien.toLocaleString('vi-VN') + '₫';
+            document.getElementById('phiVanChuyenDisplay').textContent = phiVanChuyen.toLocaleString('vi-VN') + '₫';
+            document.getElementById('tongThanhToanDisplay').textContent = tongThanhToan.toLocaleString('vi-VN') + '₫';
+        }
+
+        // Update empty state
+        function updateEmptyState() {
+            const tbody = document.getElementById('productRows');
+            const empty = document.getElementById('emptyProducts');
+            const table = document.getElementById('productsTable');
+
+            if (tbody.children.length === 0) {
+                empty.style.display = 'flex';
+                table.style.display = 'none';
+            } else {
+                empty.style.display = 'none';
+                table.style.display = 'table';
+            }
+        }
+
+        // Before submit - prepare data
+        document.getElementById('createOrderForm').addEventListener('submit', function(e) {
+            const rows = document.querySelectorAll('.product-row-item');
+
+            if (rows.length === 0) {
+                e.preventDefault();
+                alert('Vui lòng thêm ít nhất một sản phẩm!');
+                return;
+            }
+
+            // Remove old hidden inputs
+            document.querySelectorAll('input[name="ProductIds"]').forEach(input => input.remove());
+            document.querySelectorAll('input[name="Quantities"]').forEach(input => input.remove());
+
+            // Add hidden inputs for products
+            rows.forEach(row => {
+                const select = row.querySelector('.product-select');
+                const quantity = row.querySelector('.quantity-input');
+
+                if (select.value) {
+                    const productInput = document.createElement('input');
+                    productInput.type = 'hidden';
+                    productInput.name = 'ProductIds';
+                    productInput.value = select.value;
+                    this.appendChild(productInput);
+
+                    const quantityInput = document.createElement('input');
+                    quantityInput.type = 'hidden';
+                    quantityInput.name = 'Quantities';
+                    quantityInput.value = quantity.value;
+                    this.appendChild(quantityInput);
+                }
+            });
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateEmptyState();
+        });
+    </script>
+}

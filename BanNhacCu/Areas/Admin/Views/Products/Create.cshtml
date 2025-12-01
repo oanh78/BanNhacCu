@@ -1,0 +1,203 @@
+@model BanNhacCu.Models.NhacCu
+@{
+    ViewData["Title"] = "Thêm sản phẩm mới";
+}
+
+<div class="admin-content">
+    <!-- Content Header -->
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-plus-circle"></i> Thêm sản phẩm mới
+            </h1>
+            <p class="page-subtitle-modern">Điền thông tin để tạo sản phẩm mới trong hệ thống</p>
+        </div>
+        <div>
+            <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="btn-modern btn-modern-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <form asp-area="Admin" asp-controller="Products" asp-action="Create" method="post" enctype="multipart/form-data" class="product-form">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <div class="row">
+            <!-- Left Column: Main Info -->
+            <div class="col-lg-8">
+                <!-- Thông tin cơ bản -->
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-info-circle"></i> Thông tin cơ bản
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="TenNhacCu" class="form-label-modern">
+                                    Tên sản phẩm <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="TenNhacCu" class="form-input-modern" placeholder="VD: Đàn Guitar Acoustic Yamaha F310" />
+                                <span asp-validation-for="TenNhacCu" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="MaDanhMuc" class="form-label-modern">
+                                    Danh mục <span class="text-danger">*</span>
+                                </label>
+                                <select asp-for="MaDanhMuc" class="form-select-modern">
+                                    <option value="">-- Chọn danh mục --</option>
+                                    @foreach (var category in ViewBag.Categories as List<BanNhacCu.Models.DanhMuc>)
+                                    {
+                                        <option value="@category.MaDanhMuc">@category.TenDanhMuc</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="MaDanhMuc" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ThuongHieu" class="form-label-modern">
+                                    Thương hiệu
+                                </label>
+                                <input asp-for="ThuongHieu" class="form-input-modern" placeholder="VD: Yamaha, Fender, Gibson..." />
+                                <span asp-validation-for="ThuongHieu" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="MoTa" class="form-label-modern">
+                                    Mô tả sản phẩm
+                                </label>
+                                <textarea asp-for="MoTa" class="form-textarea-modern" rows="4"
+                                          placeholder="Nhập mô tả chi tiết về sản phẩm..."></textarea>
+                                <span asp-validation-for="MoTa" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="ThongSoKyThuat" class="form-label-modern">
+                                    Thông số kỹ thuật
+                                </label>
+                                <textarea asp-for="ThongSoKyThuat" class="form-textarea-modern" rows="4"
+                                          placeholder="Nhập thông số kỹ thuật của sản phẩm..."></textarea>
+                                <span asp-validation-for="ThongSoKyThuat" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Giá và Tồn kho -->
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-dollar-sign"></i> Giá và Tồn kho
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="Gia" class="form-label-modern">
+                                    Giá gốc (₫) <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="Gia" type="number" step="1000" class="form-input-modern" placeholder="0" />
+                                <span asp-validation-for="Gia" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="GiaKhuyenMai" class="form-label-modern">
+                                    Giá khuyến mãi (₫)
+                                </label>
+                                <input asp-for="GiaKhuyenMai" type="number" step="1000" class="form-input-modern" placeholder="0" />
+                                <span asp-validation-for="GiaKhuyenMai" class="text-danger"></span>
+                                <small class="form-helper">Để trống nếu không có khuyến mãi</small>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="SoLuongTon" class="form-label-modern">
+                                    Số lượng tồn kho <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="SoLuongTon" type="number" class="form-input-modern" placeholder="0" />
+                                <span asp-validation-for="SoLuongTon" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Image Upload -->
+            <div class="col-lg-4">
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-image"></i> Hình ảnh sản phẩm
+                    </div>
+                    <div class="form-card-body">
+                        <div class="image-upload-wrapper">
+                            <div class="image-preview" id="imagePreview">
+                                <i class="fas fa-camera fa-3x"></i>
+                                <p>Chọn hình ảnh</p>
+                                <small>JPG, PNG, GIF (Max 5MB)</small>
+                            </div>
+                            <input type="file" name="HinhAnhFile" id="HinhAnhFile"
+                                   class="image-upload-input" accept="image/jpeg,image/png,image/gif" />
+                            <label for="HinhAnhFile" class="btn-upload-image">
+                                <i class="fas fa-cloud-upload-alt"></i> Chọn hình ảnh
+                            </label>
+                            <span asp-validation-for="HinhAnhChinh" class="text-danger d-block mt-2"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions-card">
+                    <button type="submit" class="btn-form-submit">
+                        <i class="fas fa-check-circle"></i> Tạo sản phẩm
+                    </button>
+                    <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="btn-form-cancel">
+                        <i class="fas fa-times-circle"></i> Hủy bỏ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <script>
+        // Image preview
+        document.getElementById('HinhAnhFile').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            const preview = document.getElementById('imagePreview');
+
+            if (file) {
+                // Validate file size
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Kích thước file không được vượt quá 5MB!');
+                    e.target.value = '';
+                    return;
+                }
+
+                // Validate file type
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert('Chỉ chấp nhận file ảnh JPG, PNG, GIF!');
+                    e.target.value = '';
+                    return;
+                }
+
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    preview.innerHTML = `<img src="${event.target.result}" alt="Preview" />`;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                // Reset preview
+                preview.innerHTML = `
+                    <i class="fas fa-camera fa-3x"></i>
+                    <p>Chọn hình ảnh</p>
+                    <small>JPG, PNG, GIF (Max 5MB)</small>
+                `;
+            }
+        });
+    </script>
+}

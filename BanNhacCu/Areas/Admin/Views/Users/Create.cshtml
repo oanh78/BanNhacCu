@@ -1,0 +1,181 @@
+@model BanNhacCu.Models.NguoiDung
+@{
+    ViewData["Title"] = "Thêm người dùng mới";
+}
+
+<div class="admin-content">
+    <!-- Content Header -->
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-user-plus"></i> Thêm người dùng mới
+            </h1>
+            <p class="page-subtitle-modern">Tạo tài khoản người dùng mới với thông tin đầy đủ</p>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn-modern btn-modern-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <form asp-action="Create" method="post" class="product-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <div class="row">
+            <!-- Left Column -->
+            <div class="col-lg-8">
+                <!-- Thông tin tài khoản -->
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-user-lock"></i> Thông tin tài khoản
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="TenDangNhap" class="form-label-modern">
+                                    Tên đăng nhập <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="TenDangNhap" class="form-input-modern" placeholder="Nhập tên đăng nhập" />
+                                <span asp-validation-for="TenDangNhap" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="password" class="form-label-modern">
+                                    Mật khẩu <span class="text-danger">*</span>
+                                </label>
+                                <input type="password" id="password" name="password" class="form-input-modern"
+                                       placeholder="Tối thiểu 6 ký tự" required />
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="VaiTro" class="form-label-modern">
+                                    Vai trò <span class="text-danger">*</span>
+                                </label>
+                                <select asp-for="VaiTro" class="form-select-modern">
+                                    <option value="KhachHang" selected>Khách hàng</option>
+                                    <option value="Admin">Quản trị viên</option>
+                                </select>
+                                <span asp-validation-for="VaiTro" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thông tin cá nhân -->
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-id-card"></i> Thông tin cá nhân
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="HoTen" class="form-label-modern">
+                                    Họ và tên <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="HoTen" class="form-input-modern" placeholder="Nhập họ và tên đầy đủ" />
+                                <span asp-validation-for="HoTen" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Email" class="form-label-modern">
+                                    Email <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="Email" type="email" class="form-input-modern" placeholder="email@example.com" />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="SoDienThoai" class="form-label-modern">Số điện thoại</label>
+                                <input asp-for="SoDienThoai" class="form-input-modern" placeholder="0123456789" />
+                                <span asp-validation-for="SoDienThoai" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="DiaChi" class="form-label-modern">Địa chỉ</label>
+                                <textarea asp-for="DiaChi" class="form-textarea-modern" rows="3"
+                                          placeholder="Nhập địa chỉ chi tiết"></textarea>
+                                <span asp-validation-for="DiaChi" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions-bottom">
+                    <button type="submit" class="btn-modern btn-modern-primary">
+                        <i class="fas fa-save"></i> Tạo người dùng
+                    </button>
+                    <a asp-action="Index" class="btn-modern btn-modern-secondary">
+                        <i class="fas fa-times"></i> Hủy bỏ
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Column: Tips -->
+            <div class="col-lg-4">
+                @* <div class="tips-card">
+                    <h5 class="tips-title">
+                        <i class="fas fa-lightbulb"></i> Gợi ý
+                    </h5>
+                    <div class="tips-list">
+                        <div class="tips-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <strong>Tên đăng nhập</strong>
+                                <p>Nên dùng tên viết liền không dấu, dễ nhớ và duy nhất</p>
+                            </div>
+                        </div>
+                        <div class="tips-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <strong>Mật khẩu mạnh</strong>
+                                <p>Tối thiểu 6 ký tự, nên kết hợp chữ, số và ký tự đặc biệt</p>
+                            </div>
+                        </div>
+                        <div class="tips-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <strong>Email hợp lệ</strong>
+                                <p>Email phải đúng định dạng và chưa được sử dụng</p>
+                            </div>
+                        </div>
+                        <div class="tips-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <strong>Vai trò Admin</strong>
+                                <p>Chỉ gán quyền Admin cho người đáng tin cậy</p>
+                            </div>
+                        </div>
+                    </div>
+                </div> *@
+
+                <div class="info-card mt-3">
+                    <h6 class="info-card-title">
+                        <i class="fas fa-info-circle"></i> Thông tin mặc định
+                    </h6>
+                    <div class="info-card-body">
+                        <div class="info-row">
+                            <span>Trạng thái:</span>
+                            <strong class="text-success">Hoạt động</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Ngày tạo:</span>
+                            <strong>@DateTime.Now.ToString("dd/MM/yyyy")</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Vai trò mặc định:</span>
+                            <strong>Khách hàng</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

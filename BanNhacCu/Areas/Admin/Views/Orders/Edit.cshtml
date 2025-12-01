@@ -1,0 +1,189 @@
+@model BanNhacCu.Models.DonHang
+@{
+    ViewData["Title"] = "Sửa đơn hàng";
+}
+
+<div class="admin-content">
+    <!-- Content Header -->
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-edit"></i> Sửa đơn hàng
+            </h1>
+            <p class="page-subtitle-modern">Cập nhật thông tin giao hàng - Đơn #@Model.MaDonHangCode</p>
+        </div>
+        <div>
+            <a asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.MaDonHang" class="btn-modern btn-modern-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <!-- Warning Alert -->
+    <div class="alert alert-warning mb-4">
+        <i class="fas fa-info-circle"></i>
+        <strong>Lưu ý:</strong> Chỉ có thể sửa thông tin giao hàng và phí vận chuyển. Không thể sửa sản phẩm trong đơn hàng.
+    </div>
+
+    <!-- Form -->
+    <form asp-area="Admin" asp-controller="Orders" asp-action="Edit" asp-route-id="@Model.MaDonHang" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="row">
+            <!-- Left Column: Shipping Info -->
+            <div class="col-lg-8">
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-shipping-fast"></i> Thông tin giao hàng
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label-modern">
+                                    Tên người nhận <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" name="TenNguoiNhan" value="@Model.TenNguoiNhan"
+                                       class="form-input-modern" required />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label-modern">
+                                    Số điện thoại <span class="text-danger">*</span>
+                                </label>
+                                <input type="tel" name="SoDienThoaiNhan" value="@Model.SoDienThoaiNhan"
+                                       class="form-input-modern" required />
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label-modern">
+                                    Địa chỉ giao hàng <span class="text-danger">*</span>
+                                </label>
+                                <textarea name="DiaChiGiaoHang" class="form-textarea-modern" rows="3" required>@Model.DiaChiGiaoHang</textarea>
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label-modern">
+                                    Ghi chú
+                                </label>
+                                <textarea name="GhiChu" class="form-textarea-modern" rows="3">@Model.GhiChu</textarea>
+                                <small class="form-helper">Ghi chú cho đơn hàng (không bắt buộc)</small>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label-modern">
+                                    Phí vận chuyển (₫)
+                                </label>
+                                <input type="number" name="PhiVanChuyen" value="@Model.PhiVanChuyen"
+                                       class="form-input-modern" step="1000" min="0" id="phiVanChuyen" />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label-modern">
+                                    Tổng thanh toán (₫)
+                                </label>
+                                <input type="text" class="form-input-modern" readonly
+                                       value="@string.Format("{0:N0}", Model.TongThanhToan)" id="tongThanhToan"
+                                       style="background: var(--bg-secondary); font-weight: 700; color: var(--admin-primary);" />
+                                <small class="form-helper">Tự động tính = Tạm tính + Phí vận chuyển</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Items (Read-only) -->
+                <div class="details-card">
+                    <div class="details-card-header">
+                        <i class="fas fa-box"></i> Sản phẩm trong đơn hàng
+                        <span class="badge bg-secondary ms-2">Không thể sửa</span>
+                    </div>
+                    <div class="details-card-body p-0">
+                        <div class="table-responsive">
+                            <table class="order-items-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tên sản phẩm</th>
+                                        <th>Đơn giá</th>
+                                        <th>Số lượng</th>
+                                        <th>Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.ChiTietDonHangs)
+                                    {
+                                        <tr>
+                                            <td>@item.TenNhacCu</td>
+                                            <td>@string.Format("{0:N0}₫", item.DonGia)</td>
+                                            <td><span class="quantity-badge">x@item.SoLuong</span></td>
+                                            <td><strong>@string.Format("{0:N0}₫", item.ThanhTien)</strong></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="order-summary">
+                            <div class="summary-row">
+                                <span>Tạm tính:</span>
+                                <span id="tamTinh">@string.Format("{0:N0}₫", Model.TongTien)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Actions -->
+            <div class="col-lg-4">
+                <div class="form-actions-card">
+                    <button type="submit" class="btn-form-submit">
+                        <i class="fas fa-save"></i> Lưu thay đổi
+                    </button>
+                    <a asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.MaDonHang" class="btn-form-cancel">
+                        <i class="fas fa-times-circle"></i> Hủy bỏ
+                    </a>
+                </div>
+
+                <!-- Info Card -->
+                <div class="info-card mt-4">
+                    <div class="info-item">
+                        <span class="info-label">Mã đơn:</span>
+                        <span class="info-value">#@Model.MaDonHangCode</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Khách hàng:</span>
+                        <span class="info-value">@Model.MaNguoiDungNavigation?.HoTen</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Ngày đặt:</span>
+                        <span class="info-value">@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Trạng thái:</span>
+                        <span class="info-value">
+                            @(Model.TrangThaiDonHang switch
+                            {
+                                "ChoXacNhan" => "Chờ xác nhận",
+                                "DaXacNhan" => "Đã xác nhận",
+                                "DangGiao" => "Đang giao",
+                                _ => Model.TrangThaiDonHang
+                            })
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto calculate total
+        const phiVanChuyenInput = document.getElementById('phiVanChuyen');
+        const tongThanhToanInput = document.getElementById('tongThanhToan');
+        const tamTinh = @Model.TongTien;
+
+        phiVanChuyenInput.addEventListener('input', function () {
+            const phiVC = parseFloat(this.value) || 0;
+            const total = tamTinh + phiVC;
+            tongThanhToanInput.value = total.toLocaleString('vi-VN') + '₫';
+        });
+    </script>
+}

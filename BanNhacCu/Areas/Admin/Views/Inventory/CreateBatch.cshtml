@@ -1,0 +1,193 @@
+@using BanNhacCu.Models
+@{
+    ViewData["Title"] = "Nhập/Xuất kho lô";
+    var products = ViewBag.Products as dynamic;
+}
+
+<div class="admin-content">
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-layer-group"></i> Nhập/Xuất kho lô hàng
+            </h1>
+            <p class="page-subtitle-modern">Tạo nhiều phiếu kho cho nhiều sản phẩm cùng lúc</p>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn-modern btn-modern-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <form asp-action="CreateBatch" method="post" class="product-form">
+        @Html.AntiForgeryToken()
+
+        <div class="row">
+            <div class="col-lg-9">
+                <!-- Thông tin chung -->
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-info-circle"></i> Thông tin chung
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label-modern">Loại phiếu <span class="text-danger">*</span></label>
+                                <select name="loaiPhieu" id="loaiPhieu" class="form-select-modern" required>
+                                    <option value="">-- Chọn loại --</option>
+                                    <option value="Nhap">📥 Nhập kho</option>
+                                    <option value="Xuat">📤 Xuất kho</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8 mb-3">
+                                <label class="form-label-modern">Lý do <span class="text-danger">*</span></label>
+                                <input type="text" name="lyDo" class="form-input-modern" placeholder="VD: Nhập hàng từ NCC Yamaha" required />
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label-modern">Ghi chú</label>
+                                <textarea name="ghiChu" class="form-textarea-modern" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danh sách sản phẩm -->
+                <div class="form-card mb-4">
+                    <div class="form-card-header d-flex justify-content-between">
+                        <span><i class="fas fa-boxes"></i> Danh sách sản phẩm</span>
+                        <button type="button" class="btn btn-sm btn-success" onclick="addProductRow()">
+                            <i class="fas fa-plus"></i> Thêm sản phẩm
+                        </button>
+                    </div>
+                    <div class="form-card-body p-0">
+                        <table class="table products-selection-table" id="productsTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40%">Sản phẩm</th>
+                                    <th style="width: 15%">Số lượng</th>
+                                    <th style="width: 20%">Đơn giá (đ)</th>
+                                    <th style="width: 20%">Thành tiền</th>
+                                    <th style="width: 5%"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="productRows">
+                                <!-- Rows will be added by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="form-actions-bottom">
+                    <button type="submit" class="btn-modern btn-modern-primary">
+                        <i class="fas fa-save"></i> Tạo phiếu kho
+                    </button>
+                    <a asp-action="Index" class="btn-modern btn-modern-secondary">
+                        <i class="fas fa-times"></i> Hủy
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-3">
+                <div class="order-summary-card">
+                    <h5 class="summary-title"><i class="fas fa-calculator"></i> Tổng kết</h5>
+                    <div class="summary-content">
+                        <div class="summary-row">
+                            <span>Tổng sản phẩm:</span>
+                            <strong id="totalItems">0</strong>
+                        </div>
+                        <div class="summary-row">
+                            <span>Tổng số lượng:</span>
+                            <strong id="totalQuantity">0</strong>
+                        </div>
+                        <div class="summary-row summary-total">
+                            <span>Tổng tiền:</span>
+                            <strong id="grandTotal" class="text-primary">0 đ</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        const productsData = @Html.Raw(Json.Serialize(ViewBag.Products));
+        let rowCount = 0;
+
+        function addProductRow() {
+            rowCount++;
+            const row = `
+                <tr id="row${rowCount}">
+                    <td>
+                        <select name="productIds" class="form-select form-select-sm product-select" required onchange="updatePrice(this, ${rowCount})">
+                            <option value="">-- Chọn sản phẩm --</option>
+                            ${productsData.map(p => `<option value="${p.MaNhacCu}" data-price="${p.Gia}" data-stock="${p.SoLuongTon}">${p.TenNhacCu} (Tồn: ${p.SoLuongTon})</option>`).join('')}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" name="quantities" class="form-control form-control-sm quantity-input" min="1" value="1" required onchange="calculateRow(${rowCount})">
+                    </td>
+                    <td>
+                        <input type="number" name="prices" class="form-control form-control-sm price-input" step="1000" value="0" required onchange="calculateRow(${rowCount})">
+                    </td>
+                    <td>
+                        <strong class="row-total">0 đ</strong>
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="removeRow(${rowCount})">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </td>
+                </tr>`;
+            document.getElementById('productRows').insertAdjacentHTML('beforeend', row);
+            calculateSummary();
+        }
+
+        function removeRow(id) {
+            document.getElementById('row' + id).remove();
+            calculateSummary();
+        }
+
+        function updatePrice(select, rowId) {
+            const option = select.options[select.selectedIndex];
+            const price = option.getAttribute('data-price') || 0;
+            const row = document.getElementById('row' + rowId);
+            const priceInput = row.querySelector('.price-input');
+            priceInput.value = price;
+            calculateRow(rowId);
+        }
+
+        function calculateRow(rowId) {
+            const row = document.getElementById('row' + rowId);
+            const qty = parseInt(row.querySelector('.quantity-input').value) || 0;
+            const price = parseFloat(row.querySelector('.price-input').value) || 0;
+            const total = qty * price;
+            row.querySelector('.row-total').textContent = total.toLocaleString('vi-VN') + ' đ';
+            calculateSummary();
+        }
+
+        function calculateSummary() {
+            const rows = document.querySelectorAll('#productRows tr');
+            let totalItems = rows.length;
+            let totalQty = 0;
+            let grandTotal = 0;
+
+            rows.forEach(row => {
+                const qty = parseInt(row.querySelector('.quantity-input')?.value) || 0;
+                const price = parseFloat(row.querySelector('.price-input')?.value) || 0;
+                totalQty += qty;
+                grandTotal += qty * price;
+            });
+
+            document.getElementById('totalItems').textContent = totalItems;
+            document.getElementById('totalQuantity').textContent = totalQty;
+            document.getElementById('grandTotal').textContent = grandTotal.toLocaleString('vi-VN') + ' đ';
+        }
+
+        // Add first row on load
+        document.addEventListener('DOMContentLoaded', function() {
+            addProductRow();
+        });
+    </script>
+}

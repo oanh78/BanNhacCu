@@ -1,0 +1,47 @@
+@model IEnumerable<BanNhacCu.Models.DanhGium>
+@{
+    ViewData["Title"] = "Quản lý đánh giá";
+}
+
+<div class="admin-content">
+    <div class="content-header">
+        <h1 class="page-title">Quản lý đánh giá</h1>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Sản phẩm</th>
+                        <th>Khách hàng</th>
+                        <th>Điểm</th>
+                        <th>Nội dung</th>
+                        <th>Ngày</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var review in Model)
+                    {
+                        <tr>
+                            <td>#@review.MaDanhGia</td>
+                            <td>@review.MaNhacCuNavigation.TenNhacCu</td>
+                            <td>@review.MaNguoiDungNavigation.HoTen</td>
+                            <td>
+                                @for (int i = 0; i < review.DiemDanhGia; i++)
+                                {
+                                    <i class="fas fa-star text-warning"></i>
+                                }
+                            </td>
+                            <td>@(review.NoiDung ?? "-")</td>
+                            <td>@review.NgayTao.ToString("dd/MM/yyyy")</td>
+                            <td><span class="badge @(review.TrangThai ? "badge-success" : "badge-secondary")">@(review.TrangThai ? "Hiển thị" : "Ẩn")</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,124 @@
+@model BanNhacCu.Models.Kho
+@using BanNhacCu.Models
+@{
+    ViewData["Title"] = "Sửa phiếu kho";
+    var products = ViewBag.Products as List<NhacCu> ?? new List<NhacCu>();
+}
+
+<div class="admin-content">
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-edit"></i> Sửa phiếu kho
+            </h1>
+            <p class="page-subtitle-modern">Cập nhật phiếu #@Model.MaPhieuKho - @Model.LoaiPhieu</p>
+        </div>
+        <div>
+            <a asp-action="Details" asp-route-id="@Model.MaPhieuKho" class="btn-modern btn-modern-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <form asp-action="Edit" method="post" class="product-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="MaPhieuKho" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-clipboard-list"></i> Thông tin phiếu kho
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="LoaiPhieu" class="form-label-modern">Loại phiếu <span class="text-danger">*</span></label>
+                                <select asp-for="LoaiPhieu" class="form-select-modern" required>
+                                    <option value="Nhap">📥 Nhập kho</option>
+                                    <option value="Xuat">📤 Xuất kho</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="MaNhacCu" class="form-label-modern">Sản phẩm <span class="text-danger">*</span></label>
+                                <select asp-for="MaNhacCu" class="form-select-modern" required>
+                                    @foreach (var p in products)
+                                    {
+                                        <option value="@p.MaNhacCu" selected="@(Model.MaNhacCu == p.MaNhacCu)">
+                                            @p.TenNhacCu (Tồn: @p.SoLuongTon)
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="SoLuong" class="form-label-modern">Số lượng <span class="text-danger">*</span></label>
+                                <input asp-for="SoLuong" type="number" min="1" class="form-input-modern" required />
+                                <span asp-validation-for="SoLuong" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="DonGia" class="form-label-modern">Đơn giá (đ)</label>
+                                <input asp-for="DonGia" type="number" step="1000" class="form-input-modern" />
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label-modern">Thành tiền</label>
+                                <input type="text" value="@((Model.ThanhTien ?? 0).ToString("N0")) đ" class="form-input-modern" readonly style="background: #f0f0f0;" />
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="LyDo" class="form-label-modern">Lý do</label>
+                                <input asp-for="LyDo" class="form-input-modern" />
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="GhiChu" class="form-label-modern">Ghi chú</label>
+                                <textarea asp-for="GhiChu" class="form-textarea-modern" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions-bottom">
+                    <button type="submit" class="btn-modern btn-modern-primary">
+                        <i class="fas fa-save"></i> Cập nhật
+                    </button>
+                    <a asp-action="Details" asp-route-id="@Model.MaPhieuKho" class="btn-modern btn-modern-info">
+                        <i class="fas fa-eye"></i> Xem chi tiết
+                    </a>
+                    <a asp-action="Index" class="btn-modern btn-modern-secondary">
+                        <i class="fas fa-times"></i> Hủy
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="info-card">
+                    <h6 class="info-card-title"><i class="fas fa-info-circle"></i> Thông tin phiếu</h6>
+                    <div class="info-card-body">
+                        <div class="info-row">
+                            <span>Mã phiếu:</span>
+                            <strong>#@Model.MaPhieuKho</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Ngày tạo:</span>
+                            <strong>@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning mt-3">
+                    <h6 class="alert-heading"><i class="fas fa-exclamation-triangle"></i> Cảnh báo</h6>
+                    <p class="mb-0">Sửa phiếu kho sẽ <strong>revert tồn kho cũ</strong> và áp dụng giá trị mới!</p>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

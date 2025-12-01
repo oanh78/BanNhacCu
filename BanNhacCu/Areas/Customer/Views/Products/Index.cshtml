@@ -1,0 +1,392 @@
+@model BanNhacCu.ViewModels.ProductFilterViewModel
+@{
+    ViewData["Title"] = "Sản Phẩm";
+}
+
+<link rel="stylesheet" href="~/css/product.css" />
+
+<div class="product-page">
+    <!-- Carousel Banner -->
+    <div id="heroCarousel" class="carousel slide hero-carousel" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="3"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="4"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="5"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="6"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="7"></button>
+        </div>
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <div class="carousel-image" style="background-image: url('/images/banners/anh1.png');">
+                    <div class="carousel-overlay"></div>
+                </div>
+                <div class="carousel-caption-custom">
+                    <h1 class="carousel-title">🎵 Nơi Đam Mê Cất Lời Ca</h1>
+                    <p class="carousel-subtitle">Khám phá thế giới âm nhạc đầy màu sắc</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <div class="carousel-image" style="background-image: url('/images/banners/anh2.jpg');">
+                    <div class="carousel-overlay"></div>
+                </div>
+                <div class="carousel-caption-custom">
+                    <h1 class="carousel-title">✨ Chạm Vào Giai Điệu, Khơi Nguồn Sáng Tạo</h1>
+                    <p class="carousel-subtitle">Mỗi nhạc cụ là một câu chuyện riêng</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <div class="carousel-image" style="background-image: url('/images/banners/anh3.jpg');">
+                    <div class="carousel-overlay"></div>
+                </div>
+                <div class="carousel-caption-custom">
+                    <h1 class="carousel-title">🌟 Mở Khóa Tiềm Năng Âm Nhạc Của Bạn</h1>
+                    <p class="carousel-subtitle">Tại Orilune Melody - Nơi ước mơ trở thành hiện thực</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <div class="carousel-image" style="background-image: url('/images/banners/anh4.jpg');">
+                    <div class="carousel-overlay"></div>
+                </div>
+                <div class="carousel-caption-custom">
+                    <h1 class="carousel-title">🎸 Tiếng Đàn Vang Vọng Tâm Hồn</h1>
+                    <p class="carousel-subtitle">Để âm nhạc dẫn lối cho đam mê</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <div class="carousel-image" style="background-image: url('/images/banners/anh5.jpg');">
+                    <div class="carousel-overlay"></div>
+                </div>
+                <div class="carousel-caption-custom">
+                    <h1 class="carousel-title">🎹 Giai Điệu Của Cuộc Sống</h1>
+                    <p class="carousel-subtitle">Nơi nghệ thuật gặp gỡ đam mê</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <div class="carousel-image" style="background-image: url('/images/banners/anh6.jpg');">
+                    <div class="carousel-overlay"></div>
+                </div>
+                <div class="carousel-caption-custom">
+                    <h1 class="carousel-title">🎼 Khơi Dậy Nghệ Sĩ Trong Bạn</h1>
+                    <p class="carousel-subtitle">Mỗi bản nhạc là một hành trình khám phá</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <div class="carousel-image" style="background-image: url('/images/banners/anh7.jpg');">
+                    <div class="carousel-overlay"></div>
+                </div>
+                <div class="carousel-caption-custom">
+                    <h1 class="carousel-title">🎺 Âm Thanh Của Giấc Mơ</h1>
+                    <p class="carousel-subtitle">Biến ước mơ thành hiện thực qua âm nhạc</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <div class="carousel-image" style="background-image: url('/images/banners/anh8.jpg');">
+                    <div class="carousel-overlay"></div>
+                </div>
+                <div class="carousel-caption-custom">
+                    <h1 class="carousel-title">🎻 Hòa Nhịp Cùng Đam Mê</h1>
+                    <p class="carousel-subtitle">Orilune Melody - Nơi âm nhạc thăng hoa</p>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+
+    <div class="container">
+        <!-- Search & Filter Bar -->
+        <div class="filter-section">
+            <form asp-action="Index" method="get" class="filter-form">
+                <!-- Search Box -->
+                <div class="filter-group search-group">
+                    <label class="filter-label">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                        Tìm kiếm
+                    </label>
+                    <input type="text"
+                           name="searchTerm"
+                           value="@Model.SearchTerm"
+                           placeholder="Nhập tên nhạc cụ..."
+                           class="filter-input" />
+                </div>
+
+                <!-- Category Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                        Danh mục
+                    </label>
+                    <select name="categoryId" class="filter-select">
+                        <option value="">Tất cả danh mục</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.MaDanhMuc" selected="@(Model.CategoryId == category.MaDanhMuc)">
+                                @category.TenDanhMuc
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Price Range -->
+                <div class="filter-group price-filter">
+                    <label class="filter-label">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23"></line>
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                        </svg>
+                        Khoảng giá
+                    </label>
+                    <div class="price-inputs">
+                        <input type="number"
+                               name="minPrice"
+                               value="@Model.MinPrice"
+                               placeholder="Từ"
+                               class="price-input"
+                               min="0" />
+                        <span class="price-separator">—</span>
+                        <input type="number"
+                               name="maxPrice"
+                               value="@Model.MaxPrice"
+                               placeholder="Đến"
+                               class="price-input"
+                               min="0" />
+                    </div>
+                </div>
+
+                <!-- Sort By -->
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                        </svg>
+                        Sắp xếp
+                    </label>
+                    <select name="sortBy" class="filter-select">
+                        <option value="newest" selected="@(Model.SortBy == "newest")">Mới nhất</option>
+                        <option value="popular" selected="@(Model.SortBy == "popular")">Phổ biến</option>
+                        <option value="rating" selected="@(Model.SortBy == "rating")">Đánh giá cao</option>
+                        <option value="price-asc" selected="@(Model.SortBy == "price-asc")">Giá tăng dần</option>
+                        <option value="price-desc" selected="@(Model.SortBy == "price-desc")">Giá giảm dần</option>
+                        <option value="name" selected="@(Model.SortBy == "name")">Tên A-Z</option>
+                    </select>
+                </div>
+
+                <input type="hidden" name="viewMode" value="@Model.ViewMode" />
+
+                <!-- Action Buttons -->
+                <button type="submit" class="btn-search">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    Tìm kiếm
+                </button>
+                <a asp-area="Customer" asp-controller="Products" asp-action="Index" class="btn-reset">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="1 4 1 10 7 10"></polyline>
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                    </svg>
+                    Xóa bộ lọc
+                </a>
+            </form>
+
+            <!-- View Toggle & Results Count -->
+            <div class="view-controls">
+                <div class="results-count">
+                    <strong>@Model.TotalItems</strong> sản phẩm
+                </div>
+                <div class="view-toggle">
+                    <button type="button"
+                            class="view-btn @(Model.ViewMode == "grid" ? "active" : "")"
+                            data-view="grid"
+                            title="Xem dạng lưới">
+                        ⊞
+                    </button>
+                    <button type="button"
+                            class="view-btn @(Model.ViewMode == "list" ? "active" : "")"
+                            data-view="list"
+                            title="Xem dạng danh sách">
+                        ☰
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid/List -->
+        <div class="products-container @Model.ViewMode-view">
+            @if (Model.Products.Any())
+            {
+                @foreach (var product in Model.Products)
+                {
+                    <div class="product-card">
+                        <a asp-area="Customer" asp-controller="Products" asp-action="Details" asp-route-id="@product.MaNhacCu" class="product-link">
+                            <!-- Product Image -->
+                            <div class="product-image">
+                                @if (!string.IsNullOrEmpty(product.HinhAnhChinh))
+                                {
+                                    <img src="@product.HinhAnhChinh" alt="@product.TenNhacCu" />
+                                }
+                                else
+                                {
+                                    <div class="no-image">🎵</div>
+                                }
+
+                                @if (product.GiaKhuyenMai.HasValue && product.GiaKhuyenMai < product.Gia)
+                                {
+                                    var discount = Math.Round((1 - (product.GiaKhuyenMai.Value / product.Gia)) * 100);
+                                    <span class="badge-sale">-@discount%</span>
+                                }
+                            </div>
+
+                            <!-- Product Info -->
+                            <div class="product-info">
+                                @if (!string.IsNullOrEmpty(product.ThuongHieu))
+                                {
+                                    <div class="product-brand">@product.ThuongHieu</div>
+                                }
+
+                                <h3 class="product-name">@product.TenNhacCu</h3>
+
+                                <div class="product-category">@product.TenDanhMuc</div>
+
+                                @if (product.SoLuongDanhGia > 0)
+                                {
+                                    <div class="product-rating">
+                                        <span class="stars">@GetStars(product.DiemTrungBinh ?? 0)</span>
+                                        <span class="rating-text">
+                                            @string.Format("{0:0.0}", product.DiemTrungBinh)
+                                            <small>(@product.SoLuongDanhGia)</small>
+                                        </span>
+                                    </div>
+                                }
+
+                                <div class="product-price">
+                                    @if (product.GiaKhuyenMai.HasValue && product.GiaKhuyenMai < product.Gia)
+                                    {
+                                        <span class="price-sale">@string.Format("{0:N0}₫", product.GiaKhuyenMai)</span>
+                                        <span class="price-original">@string.Format("{0:N0}₫", product.Gia)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="price-current">@string.Format("{0:N0}₫", product.Gia)</span>
+                                    }
+                                </div>
+
+                                <div class="product-meta">
+                                    <span class="meta-item">
+                                        <i>👁️</i> @product.LuotXem lượt xem
+                                    </span>
+                                    <span class="meta-item stock">
+                                        <i>📦</i> Còn @product.SoLuongTon
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="no-results">
+                    <div class="no-results-icon">🔍</div>
+                    <h3>Không tìm thấy sản phẩm</h3>
+                    <p>Vui lòng thử lại với bộ lọc khác</p>
+                    <a asp-area="Customer" asp-controller="Products" asp-action="Index" class="btn-search">Xem tất cả sản phẩm</a>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <div class="pagination">
+                @if (Model.CurrentPage > 1)
+                {
+                    <a asp-area="Customer" asp-controller="Products" asp-action="Index"
+                       asp-route-searchTerm="@Model.SearchTerm"
+                       asp-route-categoryId="@Model.CategoryId"
+                       asp-route-minPrice="@Model.MinPrice"
+                       asp-route-maxPrice="@Model.MaxPrice"
+                       asp-route-sortBy="@Model.SortBy"
+                       asp-route-viewMode="@Model.ViewMode"
+                       asp-route-page="@(Model.CurrentPage - 1)"
+                       class="page-link">
+                        ‹ Trước
+                    </a>
+                }
+
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    var distance = Math.Abs(i - Model.CurrentPage);
+                    if (i == 1 || i == Model.TotalPages || distance < 3)
+                    {
+                        <a asp-area="Customer" asp-controller="Products" asp-action="Index"
+                           asp-route-searchTerm="@Model.SearchTerm"
+                           asp-route-categoryId="@Model.CategoryId"
+                           asp-route-minPrice="@Model.MinPrice"
+                           asp-route-maxPrice="@Model.MaxPrice"
+                           asp-route-sortBy="@Model.SortBy"
+                           asp-route-viewMode="@Model.ViewMode"
+                           asp-route-page="@i"
+                           class="page-link @(i == Model.CurrentPage ? "active" : "")">
+                            @i
+                        </a>
+                    }
+                    else if (distance == 3)
+                    {
+                        <span class="page-dots">...</span>
+                    }
+                }
+
+                @if (Model.CurrentPage < Model.TotalPages)
+                {
+                    <a asp-area="Customer" asp-controller="Products" asp-action="Index"
+                       asp-route-searchTerm="@Model.SearchTerm"
+                       asp-route-categoryId="@Model.CategoryId"
+                       asp-route-minPrice="@Model.MinPrice"
+                       asp-route-maxPrice="@Model.MaxPrice"
+                       asp-route-sortBy="@Model.SortBy"
+                       asp-route-viewMode="@Model.ViewMode"
+                       asp-route-page="@(Model.CurrentPage + 1)"
+                       class="page-link">
+                        Sau ›
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@functions {
+    string GetStars(double rating)
+    {
+        var stars = "";
+        for (int i = 1; i <= 5; i++)
+        {
+            if (i <= rating)
+                stars += "★";
+            else if (i - 0.5 <= rating)
+                stars += "★";
+            else
+                stars += "☆";
+        }
+        return stars;
+    }
+}
+
+@section Scripts {
+    <script src="~/js/product.js"></script>
+}

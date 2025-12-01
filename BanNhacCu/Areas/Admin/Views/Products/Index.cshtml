@@ -1,0 +1,263 @@
+@model IEnumerable<BanNhacCu.Models.NhacCu>
+@{
+    ViewData["Title"] = "Quản lý sản phẩm";
+}
+
+<div class="admin-content">
+    <!-- Content Header với gradient background -->
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-guitar"></i> Quản lý sản phẩm
+            </h1>
+            <p class="page-subtitle-modern">Danh sách tất cả sản phẩm trong hệ thống • @Model.Count() sản phẩm</p>
+        </div>
+        <div>
+            <a asp-area="Admin" asp-controller="Products" asp-action="Create" class="btn-modern btn-modern-primary">
+                <i class="fas fa-plus-circle"></i> Thêm sản phẩm mới
+            </a>
+        </div>
+    </div>
+
+    <!-- Search & Filter Card -->
+    <div class="filter-card">
+        <div class="filter-card-header">
+            <i class="fas fa-filter"></i> Bộ lọc tìm kiếm
+        </div>
+        <div class="filter-card-body">
+            <form asp-area="Admin" asp-controller="Products" asp-action="Index" method="get" class="filter-form">
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-search"></i> Tìm kiếm
+                    </label>
+                    <input type="text" name="search" value="@ViewBag.Search"
+                           class="filter-input"
+                           placeholder="Nhập tên sản phẩm hoặc thương hiệu..." />
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-list"></i> Danh mục
+                    </label>
+                    <select name="categoryId" class="filter-select">
+                        <option value="">Tất cả danh mục</option>
+                        @foreach (var category in ViewBag.Categories as List<BanNhacCu.Models.DanhMuc>)
+                        {
+                            <option value="@category.MaDanhMuc" selected="@(ViewBag.CategoryId == category.MaDanhMuc)">
+                                @category.TenDanhMuc
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn-modern btn-modern-primary">
+                        <i class="fas fa-search"></i> Tìm kiếm
+                    </button>
+                    <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="btn-modern btn-modern-secondary">
+                        <i class="fas fa-redo"></i> Đặt lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Products Table -->
+    <div class="products-table-card">
+        <div class="table-card-header">
+            <div>
+                <h5 class="table-card-title">
+                    <i class="fas fa-table"></i> Danh sách sản phẩm
+                </h5>
+                <p class="table-card-subtitle">Hiển thị @Model.Count() sản phẩm</p>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th class="col-id">Mã SP</th>
+                        <th class="col-image">Hình ảnh</th>
+                        <th class="col-name">Tên sản phẩm</th>
+                        <th class="col-category">Danh mục</th>
+                        <th class="col-brand">Thương hiệu</th>
+                        <th class="col-price">Giá</th>
+                        <th class="col-stock">Tồn kho</th>
+                        <th class="col-status">Trạng thái</th>
+                        <th class="col-actions">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-5">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">Không tìm thấy sản phẩm nào</p>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var product in Model)
+                        {
+                            <tr class="product-row @(!product.TrangThai ? "inactive-product" : "")">
+                                <td class="col-id">
+                                    <span class="product-id">#@product.MaNhacCu</span>
+                                </td>
+                                <td class="col-image">
+                                    @if (!string.IsNullOrEmpty(product.HinhAnhChinh))
+                                    {
+                                        <div class="product-image">
+                                            <img src="@product.HinhAnhChinh" alt="@product.TenNhacCu" />
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="product-image no-image">
+                                            <i class="fas fa-image"></i>
+                                        </div>
+                                    }
+                                </td>
+                                <td class="col-name">
+                                    <div class="product-name-wrapper">
+                                        <strong class="product-name">@product.TenNhacCu</strong>
+                                        <small class="product-views">
+                                            <i class="fas fa-eye"></i> @product.LuotXem lượt xem
+                                        </small>
+                                    </div>
+                                </td>
+                                <td class="col-category">
+                                    <span class="category-badge">@product.MaDanhMucNavigation.TenDanhMuc</span>
+                                </td>
+                                <td class="col-brand">@(product.ThuongHieu ?? "-")</td>
+                                <td class="col-price">
+                                    @if (product.GiaKhuyenMai.HasValue && product.GiaKhuyenMai < product.Gia)
+                                    {
+                                        <div class="price-wrapper">
+                                            <span class="price-original">@string.Format("{0:N0}₫", product.Gia)</span>
+                                            <strong class="price-sale">@string.Format("{0:N0}₫", product.GiaKhuyenMai)</strong>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <strong class="price-regular">@string.Format("{0:N0}₫", product.Gia)</strong>
+                                    }
+                                </td>
+                                <td class="col-stock">
+                                    <span class="stock-badge stock-@(product.SoLuongTon > 10 ? "high" : product.SoLuongTon > 0 ? "medium" : "low")">
+                                        <i class="fas fa-box"></i> @product.SoLuongTon
+                                    </span>
+                                </td>
+                                <td class="col-status">
+                                    <span class="status-badge status-@(product.TrangThai ? "active" : "inactive")">
+                                        @(product.TrangThai ? "Đang bán" : "Ngừng bán")
+                                    </span>
+                                </td>
+                                <td class="col-actions">
+                                    <div class="action-buttons">
+                                        <a asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@product.MaNhacCu"
+                                           class="btn-action btn-action-view" title="Xem chi tiết">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a asp-area="Admin" asp-controller="Products" asp-action="Edit" asp-route-id="@product.MaNhacCu"
+                                           class="btn-action btn-action-edit" title="Sửa">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        @if (product.TrangThai)
+                                        {
+                                            <button type="button" class="btn-action btn-action-delete" title="Xóa"
+                                                    onclick="confirmDelete(@product.MaNhacCu, '@product.TenNhacCu')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <form asp-area="Admin" asp-controller="Products" asp-action="Restore" asp-route-id="@product.MaNhacCu" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn-action btn-action-restore" title="Khôi phục">
+                                                    <i class="fas fa-undo"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (ViewBag.TotalPages > 1)
+        {
+            <div class="pagination-wrapper">
+                <div class="pagination-info">
+                    Trang @ViewBag.CurrentPage / @ViewBag.TotalPages
+                </div>
+                <nav>
+                    <ul class="pagination-modern">
+                        @if (ViewBag.CurrentPage > 1)
+                        {
+                            <li>
+                                <a class="pagination-btn"
+                                   asp-area="Admin"
+                                   asp-controller="Products"
+                                   asp-action="Index"
+                                   asp-route-page="@(ViewBag.CurrentPage - 1)"
+                                   asp-route-search="@ViewBag.Search"
+                                   asp-route-categoryId="@ViewBag.CategoryId">
+                                    <i class="fas fa-chevron-left"></i> Trước
+                                </a>
+                            </li>
+                        }
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <li>
+                                <a class="pagination-btn @(i == ViewBag.CurrentPage ? "active" : "")"
+                                   asp-area="Admin"
+                                   asp-controller="Products"
+                                   asp-action="Index"
+                                   asp-route-page="@i"
+                                   asp-route-search="@ViewBag.Search"
+                                   asp-route-categoryId="@ViewBag.CategoryId">
+                                    @i
+                                </a>
+                            </li>
+                        }
+                        @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                        {
+                            <li>
+                                <a class="pagination-btn"
+                                   asp-area="Admin"
+                                   asp-controller="Products"
+                                   asp-action="Index"
+                                   asp-route-page="@(ViewBag.CurrentPage + 1)"
+                                   asp-route-search="@ViewBag.Search"
+                                   asp-route-categoryId="@ViewBag.CategoryId">
+                                    Sau <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<form id="deleteForm" method="post" style="display: none;">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+    <script>
+        function confirmDelete(id, name) {
+            if (confirm(`⚠️ Xác nhận xóa sản phẩm\n\nBạn có chắc muốn xóa "${name}"?\n\nSản phẩm sẽ bị ẩn khỏi khách hàng nhưng vẫn giữ trong database (soft delete).`)) {
+                const form = document.getElementById('deleteForm');
+                form.action = '/admin/products/delete/' + id;
+                form.submit();
+            }
+        }
+    </script>
+}

@@ -65,15 +65,20 @@ public class AccountController : Controller
                     // Kiểm tra role và redirect tương ứng
                     var roles = await _userManager.GetRolesAsync(user);
 
+                    // DEBUG: Log roles để kiểm tra
+                    Console.WriteLine($"🔍 DEBUG - User: {user.Email}");
+                    Console.WriteLine($"🔍 DEBUG - Roles: {string.Join(", ", roles)}");
+                    Console.WriteLine($"🔍 DEBUG - Has Admin role: {roles.Contains("Admin")}");
+
                     if (roles.Contains("Admin"))
                     {
                         // Admin -> redirect to Admin Dashboard
                         TempData["SuccessMessage"] = $"Chào mừng Admin {user.Email}!";
-                        return RedirectToAction("Index", "Admin");
+                        return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
                     }
                     else
                     {
-                        // User thường -> redirect to Product Index
+                        // User thường -> redirect to Home Index
                         TempData["SuccessMessage"] = $"Đăng nhập thành công! Chào mừng {user.Email}";
 
                         if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
@@ -81,7 +86,7 @@ public class AccountController : Controller
                             return Redirect(model.ReturnUrl);
                         }
 
-                        return RedirectToAction("Index", "Product");
+                        return RedirectToAction("Index", "Home", new { area = "Customer" });
                     }
                 }
             }
@@ -135,7 +140,7 @@ public class AccountController : Controller
                 {
                     await _signInManager.SignInAsync(user, isPersistent: false);
                     TempData["SuccessMessage"] = $"Đăng ký thành công! Chào mừng {model.HoTen}";
-                    return RedirectToAction("Index", "Product");
+                    return RedirectToAction("Index", "Home", new { area = "Customer" });
                 }
             }
 
@@ -159,6 +164,6 @@ public class AccountController : Controller
     {
         await _signInManager.SignOutAsync();
         TempData["SuccessMessage"] = "Đã đăng xuất thành công";
-        return RedirectToAction("Index", "Home");
+        return RedirectToAction("Index", "Home", new { area = "Customer" });
     }
 }

@@ -1,0 +1,244 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var totalProducts = ViewBag.TotalProducts;
+    var totalCategories = ViewBag.TotalCategories;
+    var totalUsers = ViewBag.TotalUsers;
+    var totalOrders = ViewBag.TotalOrders;
+    var pendingOrders = ViewBag.PendingOrders;
+    var lowStockProducts = ViewBag.LowStockProducts;
+    var monthlyRevenue = ViewBag.MonthlyRevenue;
+    var recentOrders = ViewBag.RecentOrders as List<BanNhacCu.Models.DonHang>;
+    var topProducts = ViewBag.TopProducts as List<dynamic>;
+}
+
+<!-- Statistics Cards -->
+<div class="stats-grid">
+    <!-- Tổng sản phẩm -->
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon primary">
+                <i class="fas fa-box"></i>
+            </div>
+        </div>
+        <div class="stat-value">@totalProducts</div>
+        <div class="stat-label">Tổng sản phẩm</div>
+    </div>
+
+    <!-- Tổng danh mục -->
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon info">
+                <i class="fas fa-tags"></i>
+            </div>
+        </div>
+        <div class="stat-value">@totalCategories</div>
+        <div class="stat-label">Danh mục</div>
+    </div>
+
+    <!-- Tổng người dùng -->
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon success">
+                <i class="fas fa-users"></i>
+            </div>
+        </div>
+        <div class="stat-value">@totalUsers</div>
+        <div class="stat-label">Người dùng</div>
+    </div>
+
+    <!-- Tổng đơn hàng -->
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon warning">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+        </div>
+        <div class="stat-value">@totalOrders</div>
+        <div class="stat-label">Tổng đơn hàng</div>
+    </div>
+
+    <!-- Đơn hàng chờ xác nhận -->
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon danger">
+                <i class="fas fa-clock"></i>
+            </div>
+        </div>
+        <div class="stat-value">@pendingOrders</div>
+        <div class="stat-label">Chờ xác nhận</div>
+    </div>
+
+    <!-- Sản phẩm sắp hết hàng -->
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon warning">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+        </div>
+        <div class="stat-value">@lowStockProducts</div>
+        <div class="stat-label">Sắp hết hàng</div>
+    </div>
+
+    <!-- Doanh thu tháng này -->
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon success">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+        </div>
+        <div class="stat-value">@string.Format("{0:N0}", monthlyRevenue)₫</div>
+        <div class="stat-label">Doanh thu tháng này</div>
+    </div>
+
+    <!-- Quick Actions Card -->
+    <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: rgba(255,255,255,0.2); color: white;">
+                <i class="fas fa-rocket"></i>
+            </div>
+        </div>
+        <h3 style="margin-bottom: 16px; font-size: 18px;">Quick Actions</h3>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+            <a asp-area="Admin" asp-controller="Products" asp-action="Create" class="btn-admin btn-admin-outline" style="border-color: white; color: white; font-size: 13px; padding: 8px 12px; text-decoration: none;">
+                <i class="fas fa-plus"></i> Thêm sản phẩm
+            </a>
+            <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="btn-admin btn-admin-outline" style="border-color: white; color: white; font-size: 13px; padding: 8px 12px; text-decoration: none;">
+                <i class="fas fa-list"></i> Xem đơn hàng
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2: Recent Orders & Top Products -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 24px; margin-top: 30px;">
+    <!-- Recent Orders -->
+    <div class="table-container">
+        <div class="table-header">
+            <h3 class="table-title"><i class="fas fa-shopping-cart"></i> Đơn hàng mới nhất</h3>
+            <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="btn-admin btn-admin-primary btn-admin-sm" style="text-decoration: none;">
+                Xem tất cả
+            </a>
+        </div>
+
+        @if (recentOrders != null && recentOrders.Any())
+        {
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Mã ĐH</th>
+                        <th>Khách hàng</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày đặt</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in recentOrders)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@order.MaDonHang" style="color: var(--admin-primary); font-weight: 600; text-decoration: none;">
+                                    #@order.MaDonHangCode
+                                </a>
+                            </td>
+                            <td>@order.TenNguoiNhan</td>
+                            <td style="font-weight: 600;">@string.Format("{0:N0}₫", order.TongThanhToan)</td>
+                            <td>
+                                @if (order.TrangThaiDonHang == "ChoXacNhan")
+                                {
+                                    <span class="badge badge-warning">Chờ xác nhận</span>
+                                }
+                                else if (order.TrangThaiDonHang == "DaXacNhan")
+                                {
+                                    <span class="badge badge-info">Đã xác nhận</span>
+                                }
+                                else if (order.TrangThaiDonHang == "DangGiao")
+                                {
+                                    <span class="badge badge-info">Đang giao</span>
+                                }
+                                else if (order.TrangThaiDonHang == "DaGiao")
+                                {
+                                    <span class="badge badge-success">Đã giao</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-danger">@order.TrangThaiDonHang</span>
+                                }
+                            </td>
+                            <td style="color: var(--text-secondary); font-size: 13px;">
+                                @order.NgayDat.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 16px; opacity: 0.3;"></i>
+                <p>Chưa có đơn hàng nào</p>
+            </div>
+        }
+    </div>
+
+    <!-- Top Products -->
+    <div class="table-container">
+        <div class="table-header">
+            <h3 class="table-title"><i class="fas fa-fire"></i> Sản phẩm bán chạy</h3>
+            <a asp-area="Admin" asp-controller="Reviews" asp-action="Reports" class="btn-admin btn-admin-primary btn-admin-sm" style="text-decoration: none;">
+                Xem báo cáo
+            </a>
+        </div>
+
+        @if (topProducts != null && topProducts.Any())
+        {
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Thương hiệu</th>
+                        <th>Đã bán</th>
+                        <th>Tồn kho</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in topProducts)
+                    {
+                        <tr>
+                            <td style="font-weight: 600;">@item.Product.TenNhacCu</td>
+                            <td>@(item.Product.ThuongHieu ?? "N/A")</td>
+                            <td>
+                                <span class="badge badge-success">@item.SoLuongBan</span>
+                            </td>
+                            <td>
+                                @if (item.Product.SoLuongTon < 10)
+                                {
+                                    <span class="badge badge-danger">@item.Product.SoLuongTon</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-info">@item.Product.SoLuongTon</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                <i class="fas fa-box" style="font-size: 48px; margin-bottom: 16px; opacity: 0.3;"></i>
+                <p>Chưa có dữ liệu bán hàng</p>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .btn-admin-sm {
+        padding: 6px 14px;
+        font-size: 13px;
+    }
+</style>
