@@ -1,0 +1,361 @@
+@model BanNhacCu.Models.DonHang
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+}
+
+<div class="admin-content">
+    <!-- Content Header -->
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-file-invoice"></i> Chi tiết đơn hàng
+            </h1>
+            <p class="page-subtitle-modern">Mã đơn: #@Model.MaDonHangCode • @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
+        </div>
+        <div class="d-flex gap-2">
+            @if (Model.TrangThaiDonHang != "DaGiao" && Model.TrangThaiDonHang != "DaHuy")
+            {
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Edit" asp-route-id="@Model.MaDonHang" class="btn-modern btn-modern-primary">
+                    <i class="fas fa-edit"></i> Sửa
+                </a>
+            }
+            <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="btn-modern btn-modern-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <!-- Order Status Timeline -->
+    <div class="order-timeline-card">
+        @{
+            var currentStep = Model.TrangThaiDonHang switch
+            {
+                "ChoXacNhan" => 1,
+                "DaXacNhan" => 2,
+                "DangGiao" => 3,
+                "DaGiao" => 4,
+                "DaHuy" => -1,
+                _ => 0
+            };
+        }
+
+        @if (Model.TrangThaiDonHang != "DaHuy")
+        {
+            <div class="timeline">
+                <div class="timeline-step @(currentStep >= 1 ? "completed" : "") @(currentStep == 1 ? "current" : "")">
+                    <div class="timeline-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Chờ xác nhận</div>
+                        <div class="timeline-date">@Model.NgayDat.ToString("dd/MM HH:mm")</div>
+                    </div>
+                </div>
+
+                <div class="timeline-line @(currentStep >= 2 ? "active" : "")"></div>
+
+                <div class="timeline-step @(currentStep >= 2 ? "completed" : "") @(currentStep == 2 ? "current" : "")">
+                    <div class="timeline-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Đã xác nhận</div>
+                        <div class="timeline-date">@(Model.NgayCapNhat?.ToString("dd/MM HH:mm") ?? "-")</div>
+                    </div>
+                </div>
+
+                <div class="timeline-line @(currentStep >= 3 ? "active" : "")"></div>
+
+                <div class="timeline-step @(currentStep >= 3 ? "completed" : "") @(currentStep == 3 ? "current" : "")">
+                    <div class="timeline-icon">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Đang giao</div>
+                        <div class="timeline-date">-</div>
+                    </div>
+                </div>
+
+                <div class="timeline-line @(currentStep >= 4 ? "active" : "")"></div>
+
+                <div class="timeline-step @(currentStep >= 4 ? "completed" : "") @(currentStep == 4 ? "current" : "")">
+                    <div class="timeline-icon">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">Đã giao</div>
+                        <div class="timeline-date">-</div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-danger mb-0">
+                <i class="fas fa-times-circle"></i>
+                <strong>Đơn hàng đã bị hủy</strong> - @(Model.NgayCapNhat?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")
+            </div>
+        }
+    </div>
+
+    <div class="row">
+        <!-- Left Column: Order Details -->
+        <div class="col-lg-8">
+            <!-- Customer Info -->
+            <div class="details-card mb-4">
+                <div class="details-card-header">
+                    <i class="fas fa-user"></i> Thông tin khách hàng
+                </div>
+                <div class="details-card-body">
+                    <div class="detail-row">
+                        <span class="detail-label">Họ tên:</span>
+                        <span class="detail-value"><strong>@Model.TenNguoiNhan</strong></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Email:</span>
+                        <span class="detail-value">@Model.MaNguoiDungNavigation?.Email</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Điện thoại:</span>
+                        <span class="detail-value">
+                            <a href="tel:@Model.SoDienThoaiNhan" class="phone-link">
+                                <i class="fas fa-phone"></i> @Model.SoDienThoaiNhan
+                            </a>
+                        </span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Địa chỉ giao hàng:</span>
+                        <span class="detail-value">@Model.DiaChiGiaoHang</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.GhiChu))
+                    {
+                        <div class="detail-row">
+                            <span class="detail-label">Ghi chú:</span>
+                            <span class="detail-value text-muted">@Model.GhiChu</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="details-card mb-4">
+                <div class="details-card-header">
+                    <i class="fas fa-box-open"></i> Sản phẩm đã đặt
+                    <span class="badge bg-primary ms-2">@Model.ChiTietDonHangs.Count</span>
+                </div>
+                <div class="details-card-body p-0">
+                    <div class="table-responsive">
+                        <table class="order-items-table">
+                            <thead>
+                                <tr>
+                                    <th>Hình ảnh</th>
+                                    <th>Tên sản phẩm</th>
+                                    <th>Đơn giá</th>
+                                    <th>Số lượng</th>
+                                    <th>Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.ChiTietDonHangs)
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(item.MaNhacCuNavigation?.HinhAnhChinh))
+                                            {
+                                                <img src="@item.MaNhacCuNavigation.HinhAnhChinh" alt="@item.TenNhacCu"
+                                                     class="order-item-image" />
+                                            }
+                                            else
+                                            {
+                                                <div class="order-item-image no-image">
+                                                    <i class="fas fa-image"></i>
+                                                </div>
+                                            }
+                                        </td>
+                                        <td>
+                                            <strong>@item.TenNhacCu</strong>
+                                            @if (item.MaNhacCuNavigation != null)
+                                            {
+                                                <br />
+                                                <a asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@item.MaNhacCu"
+                                                   class="product-link-small">
+                                                    <i class="fas fa-external-link-alt"></i> Xem sản phẩm
+                                                </a>
+                                            }
+                                        </td>
+                                        <td>@string.Format("{0:N0}₫", item.DonGia)</td>
+                                        <td>
+                                            <span class="quantity-badge">x@item.SoLuong</span>
+                                        </td>
+                                        <td>
+                                            <strong class="item-total">@string.Format("{0:N0}₫", item.ThanhTien)</strong>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="order-summary">
+                        <div class="summary-row">
+                            <span>Tạm tính:</span>
+                            <span>@string.Format("{0:N0}₫", Model.TongTien)</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Phí vận chuyển:</span>
+                            <span>@string.Format("{0:N0}₫", Model.PhiVanChuyen)</span>
+                        </div>
+                        <div class="summary-row summary-total">
+                            <span>Tổng thanh toán:</span>
+                            <strong>@string.Format("{0:N0}₫", Model.TongThanhToan)</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Actions & Info -->
+        <div class="col-lg-4">
+            <!-- Status Card -->
+            <div class="details-card mb-4">
+                <div class="details-card-header">
+                    <i class="fas fa-info-circle"></i> Trạng thái
+                </div>
+                <div class="details-card-body">
+                    <div class="status-info-item">
+                        <span class="status-info-label">Trạng thái đơn:</span>
+                        @{
+                            var statusBadgeClass = Model.TrangThaiDonHang switch
+                            {
+                                "ChoXacNhan" => "order-status-pending",
+                                "DaXacNhan" => "order-status-confirmed",
+                                "DangGiao" => "order-status-shipping",
+                                "DaGiao" => "order-status-completed",
+                                "DaHuy" => "order-status-cancelled",
+                                _ => "order-status-default"
+                            };
+                        }
+                        <span class="order-status-badge-large @statusBadgeClass">
+                            @(Model.TrangThaiDonHang switch
+                            {
+                                "ChoXacNhan" => "⏳ Chờ xác nhận",
+                                "DaXacNhan" => "✅ Đã xác nhận",
+                                "DangGiao" => "🚚 Đang giao",
+                                "DaGiao" => "📦 Đã giao",
+                                "DaHuy" => "❌ Đã hủy",
+                                _ => Model.TrangThaiDonHang
+                            })
+                        </span>
+                    </div>
+
+                    <div class="status-info-item">
+                        <span class="status-info-label">Thanh toán:</span>
+                        <span class="payment-badge-large payment-@(Model.TrangThaiThanhToan == "DaThanhToan" ? "paid" : "unpaid")">
+                            @(Model.TrangThaiThanhToan == "DaThanhToan" ? "✅ Đã thanh toán" : "⏳ Chưa thanh toán")
+                        </span>
+                    </div>
+
+                    <div class="status-info-item">
+                        <span class="status-info-label">Phương thức:</span>
+                        <span class="detail-value">
+                            @(Model.PhuongThucThanhToan == "COD" ? "💵 Thanh toán khi nhận hàng" : Model.PhuongThucThanhToan)
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            @if (Model.TrangThaiDonHang != "DaHuy" && Model.TrangThaiDonHang != "DaGiao")
+            {
+                <div class="details-card mb-4">
+                    <div class="details-card-header">
+                        <i class="fas fa-bolt"></i> Thao tác nhanh
+                    </div>
+                    <div class="details-card-body">
+                        @if (Model.TrangThaiDonHang == "ChoXacNhan")
+                        {
+                            <form asp-area="Admin" asp-controller="Orders" asp-action="Confirm" asp-route-id="@Model.MaDonHang"
+                                  method="post" class="mb-2">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-status-action btn-confirm w-100">
+                                    <i class="fas fa-check-circle"></i> Xác nhận đơn hàng
+                                </button>
+                            </form>
+                            <form asp-area="Admin" asp-controller="Orders" asp-action="Cancel" asp-route-id="@Model.MaDonHang"
+                                  method="post" onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-status-action btn-cancel w-100">
+                                    <i class="fas fa-times-circle"></i> Hủy đơn hàng
+                                </button>
+                            </form>
+                        }
+                        else if (Model.TrangThaiDonHang == "DaXacNhan")
+                        {
+                            <form asp-area="Admin" asp-controller="Orders" asp-action="Ship" asp-route-id="@Model.MaDonHang"
+                                  method="post" class="mb-2">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-status-action btn-ship w-100">
+                                    <i class="fas fa-truck"></i> Bắt đầu giao hàng
+                                </button>
+                            </form>
+                            <form asp-area="Admin" asp-controller="Orders" asp-action="Cancel" asp-route-id="@Model.MaDonHang"
+                                  method="post" onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-status-action btn-cancel w-100">
+                                    <i class="fas fa-times-circle"></i> Hủy đơn hàng
+                                </button>
+                            </form>
+                        }
+                        else if (Model.TrangThaiDonHang == "DangGiao")
+                        {
+                            <form asp-area="Admin" asp-controller="Orders" asp-action="Complete" asp-route-id="@Model.MaDonHang"
+                                  method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-status-action btn-complete w-100">
+                                    <i class="fas fa-check-double"></i> Đánh dấu đã giao
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Payment Info -->
+            <div class="details-card mb-4">
+                <div class="details-card-header">
+                    <i class="fas fa-wallet"></i> Thanh toán
+                </div>
+                <div class="details-card-body">
+                    <div class="payment-info-row">
+                        <span>Tạm tính:</span>
+                        <span>@string.Format("{0:N0}₫", Model.TongTien)</span>
+                    </div>
+                    <div class="payment-info-row">
+                        <span>Phí vận chuyển:</span>
+                        <span>@string.Format("{0:N0}₫", Model.PhiVanChuyen)</span>
+                    </div>
+                    <div class="payment-info-row payment-total">
+                        <span><strong>Tổng cộng:</strong></span>
+                        <span><strong class="text-primary">@string.Format("{0:N0}₫", Model.TongThanhToan)</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="info-card">
+                <div class="info-item">
+                    <span class="info-label">Ngày đặt:</span>
+                    <span class="info-value">@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+                @if (Model.NgayCapNhat.HasValue)
+                {
+                    <div class="info-item">
+                        <span class="info-label">Cập nhật:</span>
+                        <span class="info-value">@Model.NgayCapNhat.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin Dashboard</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="admin-body">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <i class="fas fa-guitar"></i>
+                <span class="brand-text">Admin Panel</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul class="nav-list">
+                <!-- Dashboard -->
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                        <i class="fas fa-chart-line"></i>
+                        <span class="nav-text">Dashboard</span>
+                    </a>
+                </li>
+
+                <!-- Quản lý Sản phẩm -->
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Products" asp-action="Index">
+                        <i class="fas fa-box"></i>
+                        <span class="nav-text">Sản phẩm</span>
+                    </a>
+                </li>
+
+                <!-- Quản lý Danh mục -->
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-area="Admin" asp-controller="Categories" asp-action="Index">
+                        <i class="fas fa-tags"></i>
+                        <span class="nav-text">Danh mục</span>
+                    </a>
+                </li>
+
+                <!-- Quản lý Đơn hàng -->
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Orders" asp-action="Index">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="nav-text">Đơn hàng</span>
+                    </a>
+                </li>
+
+                <!-- Quản lý Người dùng -->
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-area="Admin" asp-controller="Users" asp-action="Index">
+                        <i class="fas fa-users"></i>
+                        <span class="nav-text">Người dùng</span>
+                    </a>
+                </li>
+
+                <!-- Quản lý Kho -->
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Inventory" asp-action="Index">
+                        <i class="fas fa-warehouse"></i>
+                        <span class="nav-text">Quản lý kho</span>
+                    </a>
+                </li>
+
+                <!-- Quản lý Đánh giá -->
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Reviews" asp-action="Index">
+                        <i class="fas fa-star"></i>
+                        <span class="nav-text">Đánh giá</span>
+                    </a>
+                </li>
+
+                <!-- Báo cáo & Thống kê -->
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Reviews" asp-action="Reports">
+                        <i class="fas fa-chart-bar"></i>
+                        <span class="nav-text">Báo cáo</span>
+                    </a>
+                </li>
+
+                <!-- Divider -->
+                <li class="nav-divider"></li>
+
+                <!-- Về trang chủ -->
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Customer" asp-controller="Home" asp-action="Index">
+                        <i class="fas fa-home"></i>
+                        <span class="nav-text">Về trang chủ</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <div class="user-details">
+                    <span class="user-name">@User.Identity?.Name</span>
+                    <span class="user-role">Administrator</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="admin-main" id="adminMain">
+        <!-- Top Header -->
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="mobile-toggle" id="mobileToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title">@ViewData["Title"]</h1>
+            </div>
+            <div class="header-right">
+                <div class="header-actions">
+                    <!-- Notifications -->
+                    <div class="header-item">
+                        <button class="btn-icon" title="Thông báo">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge-notification">5</span>
+                        </button>
+                    </div>
+
+                    <!-- User Menu -->
+                    <div class="header-item dropdown">
+                        <button class="btn-user dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i>
+                            <span>@User.Identity?.Name</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-user"></i> Tài khoản</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-cog"></i> Cài đặt</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="admin-content">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle"></i>
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle"></i>
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @RenderBody()
+        </main>
+
+        <!-- Footer -->
+        <footer class="admin-footer">
+            <div class="footer-content">
+                <span>&copy; 2025 Orilune Melody. All rights reserved.</span>
+                <span>Version 1.0.0</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Sidebar toggle functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('adminSidebar');
+            const mainContent = document.getElementById('adminMain');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const mobileToggle = document.getElementById('mobileToggle');
+
+            // Khôi phục trạng thái sidebar từ localStorage
+            const sidebarCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (sidebarCollapsed) {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+            }
+
+            // Desktop toggle
+            sidebarToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+
+                // Lưu trạng thái vào localStorage
+                const isCollapsed = sidebar.classList.contains('collapsed');
+                localStorage.setItem('sidebarCollapsed', isCollapsed);
+            });
+
+            // Mobile toggle
+            mobileToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('show-mobile');
+            });
+
+            // Đóng sidebar khi click bên ngoài trên mobile
+            document.addEventListener('click', function(event) {
+                if (window.innerWidth <= 992) {
+                    const isClickInsideSidebar = sidebar.contains(event.target);
+                    const isClickOnToggle = mobileToggle.contains(event.target);
+
+                    if (!isClickInsideSidebar && !isClickOnToggle && sidebar.classList.contains('show-mobile')) {
+                        sidebar.classList.remove('show-mobile');
+                    }
+                }
+            });
+
+            // Active nav link highlighting
+            const currentPath = window.location.pathname;
+            document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Auto dismiss alerts
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

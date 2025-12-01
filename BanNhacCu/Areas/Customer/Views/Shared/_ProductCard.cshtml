@@ -1,0 +1,102 @@
+@model BanNhacCu.Models.VwNhacCuDayDu
+
+<div class="product-card">
+    <a asp-area="Customer" asp-controller="Products" asp-action="Details" asp-route-id="@Model.MaNhacCu" class="product-link">
+        <!-- Product Image -->
+        <div class="product-image">
+            @if (!string.IsNullOrEmpty(Model.HinhAnhChinh))
+            {
+                <img src="@Model.HinhAnhChinh" alt="@Model.TenNhacCu" />
+            }
+            else
+            {
+                <div class="no-image">🎵</div>
+            }
+
+            @if (Model.GiaKhuyenMai.HasValue && Model.GiaKhuyenMai < Model.Gia)
+            {
+                var discount = Math.Round((1 - (Model.GiaKhuyenMai.Value / Model.Gia)) * 100);
+                <span class="badge-sale">-@discount%</span>
+            }
+        </div>
+
+        <!-- Product Info -->
+        <div class="product-info">
+            @if (!string.IsNullOrEmpty(Model.ThuongHieu))
+            {
+                <div class="product-brand">@Model.ThuongHieu</div>
+            }
+
+            <h3 class="product-name">@Model.TenNhacCu</h3>
+
+            <div class="product-category">@Model.TenDanhMuc</div>
+
+            @if (Model.SoLuongDanhGia > 0)
+            {
+                <div class="product-rating">
+                    <span class="stars">@GetStars(Model.DiemTrungBinh ?? 0)</span>
+                    <span class="rating-text">
+                        @string.Format("{0:0.0}", Model.DiemTrungBinh)
+                        <small>(@Model.SoLuongDanhGia)</small>
+                    </span>
+                </div>
+            }
+
+            <div class="product-price">
+                @if (Model.GiaKhuyenMai.HasValue && Model.GiaKhuyenMai < Model.Gia)
+                {
+                    <span class="price-sale">@string.Format("{0:N0}₫", Model.GiaKhuyenMai)</span>
+                    <span class="price-original">@string.Format("{0:N0}₫", Model.Gia)</span>
+                }
+                else
+                {
+                    <span class="price-current">@string.Format("{0:N0}₫", Model.Gia)</span>
+                }
+            </div>
+
+            <div class="product-meta">
+                <span class="meta-item">
+                    <i>👁️</i> @Model.LuotXem lượt xem
+                </span>
+                <span class="meta-item stock">
+                    <i>📦</i> Còn @Model.SoLuongTon
+                </span>
+            </div>
+        </div>
+    </a>
+
+    <!-- Add to Cart Button (outside the link) -->
+    @if (Model.SoLuongTon > 0)
+    {
+        <button class="btn-add-to-cart-quick"
+                onclick="event.stopPropagation(); addToCart(@Model.MaNhacCu, 1)"
+                title="Thêm vào giỏ hàng">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+        </button>
+    }
+    else
+    {
+        <div class="out-of-stock-overlay">Hết hàng</div>
+    }
+</div>
+
+@functions {
+    string GetStars(double rating)
+    {
+        var stars = "";
+        for (int i = 1; i <= 5; i++)
+        {
+            if (i <= rating)
+                stars += "★";
+            else if (i - 0.5 <= rating)
+                stars += "★";
+            else
+                stars += "☆";
+        }
+        return stars;
+    }
+}

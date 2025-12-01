@@ -1,0 +1,166 @@
+@model BanNhacCu.Models.Kho
+@using BanNhacCu.Models
+@{
+    ViewData["Title"] = "Nhập/Xuất kho nhanh";
+    var products = ViewBag.Products as List<NhacCu> ?? new List<NhacCu>();
+}
+
+<div class="admin-content">
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-box"></i> Nhập/Xuất kho nhanh
+            </h1>
+            <p class="page-subtitle-modern">Tạo phiếu nhập hoặc xuất kho cho 1 sản phẩm</p>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn-modern btn-modern-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post" class="product-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-clipboard-list"></i> Thông tin phiếu kho
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="LoaiPhieu" class="form-label-modern">
+                                    Loại phiếu <span class="text-danger">*</span>
+                                </label>
+                                <select asp-for="LoaiPhieu" class="form-select-modern" required>
+                                    <option value="">-- Chọn loại phiếu --</option>
+                                    <option value="Nhap">📥 Nhập kho</option>
+                                    <option value="Xuat">📤 Xuất kho</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="MaNhacCu" class="form-label-modern">
+                                    Sản phẩm <span class="text-danger">*</span>
+                                </label>
+                                <select asp-for="MaNhacCu" class="form-select-modern" id="productSelect" required>
+                                    <option value="">-- Chọn sản phẩm --</option>
+                                    @foreach (var p in products)
+                                    {
+                                        <option value="@p.MaNhacCu" data-price="@p.Gia" data-stock="@p.SoLuongTon">
+                                            @p.TenNhacCu (Tồn: @p.SoLuongTon)
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="SoLuong" class="form-label-modern">
+                                    Số lượng <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="SoLuong" type="number" min="1" class="form-input-modern" required />
+                                <span asp-validation-for="SoLuong" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="DonGia" class="form-label-modern">Đơn giá (đ)</label>
+                                <input asp-for="DonGia" type="number" step="1000" class="form-input-modern" id="priceInput" />
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label-modern">Thành tiền (đ)</label>
+                                <input type="text" id="totalAmount" class="form-input-modern" readonly style="background: #f0f0f0;" />
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="LyDo" class="form-label-modern">Lý do</label>
+                                <input asp-for="LyDo" class="form-input-modern" placeholder="VD: Nhập hàng từ NCC Yamaha" />
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="GhiChu" class="form-label-modern">Ghi chú</label>
+                                <textarea asp-for="GhiChu" class="form-textarea-modern" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions-bottom">
+                    <button type="submit" class="btn-modern btn-modern-primary">
+                        <i class="fas fa-save"></i> Tạo phiếu kho
+                    </button>
+                    <a asp-action="CreateBatch" class="btn-modern btn-modern-success">
+                        <i class="fas fa-layer-group"></i> Nhập/Xuất lô
+                    </a>
+                    <a asp-action="Index" class="btn-modern btn-modern-secondary">
+                        <i class="fas fa-times"></i> Hủy
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="tips-card">
+                    <h5 class="tips-title"><i class="fas fa-lightbulb"></i> Gợi ý</h5>
+                    <div class="tips-list">
+                        <div class="tips-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <strong>Phiếu nhập</strong>
+                                <p>Dùng khi nhận hàng từ nhà cung cấp, tồn kho sẽ TĂNG</p>
+                            </div>
+                        </div>
+                        <div class="tips-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <strong>Phiếu xuất</strong>
+                                <p>Dùng khi xuất hàng (bán, hủy, trả NCC), tồn kho sẽ GIẢM</p>
+                            </div>
+                        </div>
+                        <div class="tips-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <strong>Nhập/Xuất lô</strong>
+                                <p>Dùng button "Nhập/Xuất lô" để xử lý nhiều sản phẩm cùng lúc</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        const productSelect = document.getElementById('productSelect');
+        const priceInput = document.getElementById('priceInput');
+        const quantityInput = document.querySelector('input[name="SoLuong"]');
+        const totalAmount = document.getElementById('totalAmount');
+
+        // Auto-fill price when product selected
+        productSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            const price = selectedOption.getAttribute('data-price');
+            if (price) {
+                priceInput.value = price;
+                calculateTotal();
+            }
+        });
+
+        // Calculate total when quantity or price changes
+        quantityInput.addEventListener('input', calculateTotal);
+        priceInput.addEventListener('input', calculateTotal);
+
+        function calculateTotal() {
+            const qty = parseInt(quantityInput.value) || 0;
+            const price = parseFloat(priceInput.value) || 0;
+            const total = qty * price;
+            totalAmount.value = total.toLocaleString('vi-VN') + ' đ';
+        }
+    </script>
+}

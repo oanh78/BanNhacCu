@@ -1,0 +1,188 @@
+@model BanNhacCu.Models.NguoiDung
+@{
+    ViewData["Title"] = "Sửa thông tin người dùng";
+}
+
+<div class="admin-content">
+    <!-- Content Header -->
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-user-edit"></i> Sửa thông tin người dùng
+            </h1>
+            <p class="page-subtitle-modern">Cập nhật thông tin cho: <strong>@Model.HoTen</strong> (@("@" + Model.TenDangNhap))</p>
+        </div>
+        <div>
+            <a asp-action="Details" asp-route-id="@Model.MaNguoiDung" class="btn-modern btn-modern-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <form asp-action="Edit" method="post" class="product-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="MaNguoiDung" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <div class="row">
+            <!-- Left Column -->
+            <div class="col-lg-8">
+                <!-- Thông tin tài khoản -->
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-user-lock"></i> Thông tin tài khoản
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="TenDangNhap" class="form-label-modern">
+                                    Tên đăng nhập <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="TenDangNhap" class="form-input-modern" />
+                                <span asp-validation-for="TenDangNhap" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="newPassword" class="form-label-modern">Mật khẩu mới</label>
+                                <input type="password" id="newPassword" name="newPassword" class="form-input-modern"
+                                       placeholder="Để trống nếu không đổi (tối thiểu 6 ký tự)" />
+                                <small class="text-muted">Để trống nếu không muốn thay đổi mật khẩu</small>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="VaiTro" class="form-label-modern">
+                                    Vai trò <span class="text-danger">*</span>
+                                </label>
+                                <select asp-for="VaiTro" class="form-select-modern">
+                                    <option value="KhachHang">Khách hàng</option>
+                                    <option value="Admin">Quản trị viên</option>
+                                </select>
+                                <span asp-validation-for="VaiTro" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="TrangThai" class="form-label-modern">Trạng thái tài khoản</label>
+                                <div class="form-check form-switch mt-2">
+                                    <input asp-for="TrangThai" class="form-check-input" type="checkbox" id="TrangThaiSwitch" style="width: 48px; height: 24px;">
+                                    <label class="form-check-label ms-2" for="TrangThaiSwitch" id="statusLabel">
+                                        @if (Model.TrangThai)
+                                        {
+                                            <span class="text-success fw-semibold">Đang hoạt động</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger fw-semibold">Đã khóa</span>
+                                        }
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thông tin cá nhân -->
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-id-card"></i> Thông tin cá nhân
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="HoTen" class="form-label-modern">
+                                    Họ và tên <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="HoTen" class="form-input-modern" />
+                                <span asp-validation-for="HoTen" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Email" class="form-label-modern">
+                                    Email <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="Email" type="email" class="form-input-modern" />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="SoDienThoai" class="form-label-modern">Số điện thoại</label>
+                                <input asp-for="SoDienThoai" class="form-input-modern" />
+                                <span asp-validation-for="SoDienThoai" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="DiaChi" class="form-label-modern">Địa chỉ</label>
+                                <textarea asp-for="DiaChi" class="form-textarea-modern" rows="3"></textarea>
+                                <span asp-validation-for="DiaChi" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions-bottom">
+                    <button type="submit" class="btn-modern btn-modern-primary">
+                        <i class="fas fa-save"></i> Cập nhật
+                    </button>
+                    <a asp-action="Details" asp-route-id="@Model.MaNguoiDung" class="btn-modern btn-modern-info">
+                        <i class="fas fa-eye"></i> Xem chi tiết
+                    </a>
+                    <a asp-action="Index" class="btn-modern btn-modern-secondary">
+                        <i class="fas fa-times"></i> Hủy
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Column: Info -->
+            <div class="col-lg-4">
+                <div class="info-card mb-3">
+                    <h6 class="info-card-title">
+                        <i class="fas fa-info-circle"></i> Thông tin hệ thống
+                    </h6>
+                    <div class="info-card-body">
+                        <div class="info-row">
+                            <span>Mã người dùng:</span>
+                            <strong>#@Model.MaNguoiDung</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Ngày tạo:</span>
+                            <strong>@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</strong>
+                        </div>
+                        @if (Model.NgayCapNhat.HasValue)
+                        {
+                            <div class="info-row">
+                                <span>Cập nhật lần cuối:</span>
+                                <strong>@Model.NgayCapNhat.Value.ToString("dd/MM/yyyy HH:mm")</strong>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="alert alert-warning">
+                    <h6 class="alert-heading"><i class="fas fa-exclamation-triangle"></i> Lưu ý</h6>
+                    <ul class="mb-0 ps-3">
+                        <li>Thay đổi vai trò có thể ảnh hưởng đến quyền truy cập</li>
+                        <li>Khóa tài khoản sẽ không cho phép đăng nhập</li>
+                        <li>Để trống mật khẩu nếu không muốn thay đổi</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        document.getElementById('TrangThaiSwitch').addEventListener('change', function() {
+            const label = document.getElementById('statusLabel').querySelector('span');
+            if (this.checked) {
+                label.className = 'text-success fw-semibold';
+                label.textContent = 'Đang hoạt động';
+            } else {
+                label.className = 'text-danger fw-semibold';
+                label.textContent = 'Đã khóa';
+            }
+        });
+    </script>
+}

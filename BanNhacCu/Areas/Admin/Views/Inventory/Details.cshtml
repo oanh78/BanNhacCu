@@ -1,0 +1,133 @@
+@model BanNhacCu.Models.Kho
+
+@{
+    ViewData["Title"] = "Chi tiết phiếu kho";
+}
+
+<div class="admin-content">
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-file-alt"></i> Chi tiết phiếu kho
+            </h1>
+            <p class="page-subtitle-modern">Phiếu #@Model.MaPhieuKho • @Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.MaPhieuKho" class="btn-modern btn-modern-primary">
+                <i class="fas fa-edit"></i> Sửa
+            </a>
+            <a asp-action="Index" class="btn-modern btn-modern-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Phiếu Info -->
+            <div class="details-card mb-4">
+                <div class="details-card-header">
+                    <i class="fas fa-info-circle"></i> Thông tin phiếu kho
+                </div>
+                <div class="details-card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="detail-item">
+                                <label>Loại phiếu</label>
+                                <div class="detail-value">
+                                    @if (Model.LoaiPhieu == "Nhap")
+                                    {
+                                        <span class="badge-status badge-status-success">
+                                            <i class="fas fa-arrow-down"></i> Nhập kho
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-status badge-status-danger">
+                                            <i class="fas fa-arrow-up"></i> Xuất kho
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="detail-item">
+                                <label>Sản phẩm</label>
+                                <div class="detail-value">
+                                    <a asp-area="Admin" asp-controller="Products" asp-action="Details"
+                                       asp-route-id="@Model.MaNhacCu" class="text-decoration-none fw-semibold">
+                                        @Model.MaNhacCuNavigation?.TenNhacCu
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="detail-item">
+                                <label>Số lượng</label>
+                                <div class="detail-value text-primary"><strong>@Model.SoLuong</strong></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="detail-item">
+                                <label>Đơn giá</label>
+                                <div class="detail-value">@((Model.DonGia ?? 0).ToString("N0")) đ</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="detail-item">
+                                <label>Thành tiền</label>
+                                <div class="detail-value text-danger"><strong>@((Model.ThanhTien ?? 0).ToString("N0")) đ</strong></div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="detail-item">
+                                <label>Lý do</label>
+                                <div class="detail-value">@(Model.LyDo ?? "—")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="detail-item">
+                                <label>Ghi chú</label>
+                                <div class="detail-value">@(Model.GhiChu ?? "—")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="info-card mb-3">
+                <h6 class="info-card-title"><i class="fas fa-user"></i> Thông tin thực hiện</h6>
+                <div class="info-card-body">
+                    <div class="info-row">
+                        <span>Người thực hiện:</span>
+                        <strong>@Model.NguoiThucHienNavigation?.HoTen</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Ngày tạo:</span>
+                        <strong>@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h6 class="info-card-title"><i class="fas fa-bolt"></i> Thao tác</h6>
+                <div class="info-card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-action="Edit" asp-route-id="@Model.MaPhieuKho" class="btn btn-outline-primary">
+                            <i class="fas fa-edit"></i> Sửa phiếu
+                        </a>
+                        <form asp-action="Delete" asp-route-id="@Model.MaPhieuKho" method="post"
+                              onsubmit="return confirm('Xóa phiếu sẽ REVERT tồn kho! Chắc chắn?')">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                <i class="fas fa-trash"></i> Xóa phiếu
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

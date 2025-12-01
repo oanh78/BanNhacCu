@@ -1,0 +1,158 @@
+@model BanNhacCu.Models.DanhMuc
+@{
+    ViewData["Title"] = "Thêm danh mục mới";
+}
+
+<div class="admin-content">
+    <!-- Content Header -->
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-folder-plus"></i> Thêm danh mục mới
+            </h1>
+            <p class="page-subtitle-modern">Tạo danh mục sản phẩm mới trong hệ thống</p>
+        </div>
+        <div>
+            <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="btn-modern btn-modern-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <form asp-area="Admin" asp-controller="Categories" asp-action="Create" method="post" enctype="multipart/form-data" class="category-form">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <div class="row">
+            <!-- Left Column: Main Info -->
+            <div class="col-lg-8">
+                <!-- Thông tin danh mục -->
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-info-circle"></i> Thông tin danh mục
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="TenDanhMuc" class="form-label-modern">
+                                    Tên danh mục <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="TenDanhMuc" class="form-input-modern"
+                                       placeholder="VD: Guitar, Piano, Trống, Violin..." />
+                                <span asp-validation-for="TenDanhMuc" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="MoTa" class="form-label-modern">
+                                    Mô tả danh mục
+                                </label>
+                                <textarea asp-for="MoTa" class="form-textarea-modern" rows="4"
+                                          placeholder="Nhập mô tả về danh mục sản phẩm này..."></textarea>
+                                <span asp-validation-for="MoTa" class="text-danger"></span>
+                                <small class="form-helper">Mô tả sẽ hiển thị trên trang danh mục ở Customer area</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* <!-- SEO Tips Card -->
+                <div class="tips-card">
+                    <div class="tips-header">
+                        <i class="fas fa-lightbulb"></i> Mẹo tạo danh mục tốt
+                    </div>
+                    <div class="tips-body">
+                        <ul class="tips-list">
+                            <li><strong>Tên ngắn gọn:</strong> Sử dụng tên dễ hiểu, không quá dài (VD: "Guitar" thay vì "Các loại đàn Guitar")</li>
+                            <li><strong>Mô tả chi tiết:</strong> Giải thích rõ ràng loại sản phẩm nào thuộc danh mục này</li>
+                            <li><strong>Hình ảnh chất lượng:</strong> Upload hình đại diện đẹp, rõ nét cho danh mục</li>
+                            <li><strong>Không trùng lặp:</strong> Tránh tạo danh mục quá tương tự nhau</li>
+                        </ul>
+                    </div>
+                </div> *@
+            </div>
+
+            <!-- Right Column: Image & Actions -->
+            <div class="col-lg-4">
+                <!-- Upload hình ảnh -->
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-image"></i> Hình ảnh danh mục
+                    </div>
+                    <div class="form-card-body">
+                        <div class="image-upload-wrapper">
+                            <div class="image-preview" id="imagePreview">
+                                <i class="fas fa-folder fa-3x"></i>
+                                <p>Chọn hình ảnh</p>
+                                <small>JPG, PNG, GIF (Max 5MB)</small>
+                            </div>
+                            <input type="file" name="HinhAnhFile" id="HinhAnhFile"
+                                   class="image-upload-input" accept="image/jpeg,image/png,image/gif" />
+                            <label for="HinhAnhFile" class="btn-upload-image">
+                                <i class="fas fa-cloud-upload-alt"></i> Chọn hình ảnh
+                            </label>
+                            <span asp-validation-for="HinhAnh" class="text-danger d-block mt-2"></span>
+                            <small class="form-helper d-block mt-2 text-center">
+                                Hình ảnh nên có tỷ lệ vuông (1:1) hoặc landscape (16:9)
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions-card">
+                    <button type="submit" class="btn-form-submit">
+                        <i class="fas fa-check-circle"></i> Tạo danh mục
+                    </button>
+                    <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="btn-form-cancel">
+                        <i class="fas fa-times-circle"></i> Hủy bỏ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <script>
+        // Image preview
+        document.getElementById('HinhAnhFile').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            const preview = document.getElementById('imagePreview');
+
+            if (file) {
+                // Validate file size
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Kích thước file không được vượt quá 5MB!');
+                    e.target.value = '';
+                    return;
+                }
+
+                // Validate file type
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert('Chỉ chấp nhận file ảnh JPG, PNG, GIF!');
+                    e.target.value = '';
+                    return;
+                }
+
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    preview.innerHTML = `<img src="${event.target.result}" alt="Preview" />`;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                // Reset preview
+                preview.innerHTML = `
+                    <i class="fas fa-folder fa-3x"></i>
+                    <p>Chọn hình ảnh</p>
+                    <small>JPG, PNG, GIF (Max 5MB)</small>
+                `;
+            }
+        });
+    </script>
+}

@@ -1,0 +1,182 @@
+@model BanNhacCu.Models.DanhMuc
+@{
+    ViewData["Title"] = "Sửa danh mục";
+}
+
+<div class="admin-content">
+    <!-- Content Header -->
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-edit"></i> Sửa danh mục
+            </h1>
+            <p class="page-subtitle-modern">Cập nhật thông tin danh mục #@Model.MaDanhMuc - @Model.TenDanhMuc</p>
+        </div>
+        <div>
+            <a asp-area="Admin" asp-controller="Categories" asp-action="Details" asp-route-id="@Model.MaDanhMuc" class="btn-modern btn-modern-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <form asp-area="Admin" asp-controller="Categories" asp-action="Edit" asp-route-id="@Model.MaDanhMuc" method="post" enctype="multipart/form-data" class="category-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="MaDanhMuc" />
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <div class="row">
+            <!-- Left Column: Main Info -->
+            <div class="col-lg-8">
+                <!-- Thông tin danh mục -->
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-info-circle"></i> Thông tin danh mục
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="TenDanhMuc" class="form-label-modern">
+                                    Tên danh mục <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="TenDanhMuc" class="form-input-modern"
+                                       placeholder="VD: Guitar, Piano, Trống, Violin..." />
+                                <span asp-validation-for="TenDanhMuc" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="MoTa" class="form-label-modern">
+                                    Mô tả danh mục
+                                </label>
+                                <textarea asp-for="MoTa" class="form-textarea-modern" rows="4"
+                                          placeholder="Nhập mô tả về danh mục sản phẩm này..."></textarea>
+                                <span asp-validation-for="MoTa" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trạng thái -->
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-toggle-on"></i> Trạng thái
+                    </div>
+                    <div class="form-card-body">
+                        <div class="form-check form-switch">
+                            <input asp-for="TrangThai" class="form-check-input" type="checkbox" id="TrangThaiSwitch" />
+                            <label class="form-check-label" for="TrangThaiSwitch">
+                                <strong>Hoạt động</strong> - Danh mục hiển thị trên website
+                            </label>
+                        </div>
+                        <small class="form-helper d-block mt-2">
+                            Tắt để ẩn danh mục khỏi khách hàng (soft delete)
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Image & Actions -->
+            <div class="col-lg-4">
+                <!-- Upload hình ảnh -->
+                <div class="form-card mb-4">
+                    <div class="form-card-header">
+                        <i class="fas fa-image"></i> Hình ảnh danh mục
+                    </div>
+                    <div class="form-card-body">
+                        <div class="image-upload-wrapper">
+                            <div class="image-preview" id="imagePreview">
+                                @if (!string.IsNullOrEmpty(Model.HinhAnh))
+                                {
+                                    <img src="@Model.HinhAnh" alt="@Model.TenDanhMuc" />
+                                    <div class="image-overlay">
+                                        <p>Hình ảnh hiện tại</p>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <i class="fas fa-folder fa-3x"></i>
+                                    <p>Chưa có hình ảnh</p>
+                                    <small>Chọn hình mới</small>
+                                }
+                            </div>
+                            <input type="file" name="HinhAnhFile" id="HinhAnhFile"
+                                   class="image-upload-input" accept="image/jpeg,image/png,image/gif" />
+                            <label for="HinhAnhFile" class="btn-upload-image">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                @(string.IsNullOrEmpty(Model.HinhAnh) ? "Chọn hình ảnh" : "Thay đổi hình ảnh")
+                            </label>
+                            <small class="form-helper d-block mt-2 text-center">
+                                JPG, PNG, GIF (Max 5MB)<br />
+                                Để trống để giữ nguyên hình cũ
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions-card">
+                    <button type="submit" class="btn-form-submit">
+                        <i class="fas fa-save"></i> Lưu thay đổi
+                    </button>
+                    <a asp-area="Admin" asp-controller="Categories" asp-action="Details" asp-route-id="@Model.MaDanhMuc" class="btn-form-cancel">
+                        <i class="fas fa-times-circle"></i> Hủy bỏ
+                    </a>
+                </div>
+
+                <!-- Info Card -->
+                <div class="info-card mt-4">
+                    <div class="info-item">
+                        <span class="info-label">Ngày tạo:</span>
+                        <span class="info-value">@Model.NgayTao.ToString("dd/MM/yyyy")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Số sản phẩm:</span>
+                        <span class="info-value">@Model.NhacCus.Count</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <script>
+        // Image preview
+        document.getElementById('HinhAnhFile').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            const preview = document.getElementById('imagePreview');
+
+            if (file) {
+                // Validate file size
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Kích thước file không được vượt quá 5MB!');
+                    e.target.value = '';
+                    return;
+                }
+
+                // Validate file type
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert('Chỉ chấp nhận file ảnh JPG, PNG, GIF!');
+                    e.target.value = '';
+                    return;
+                }
+
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    preview.innerHTML = `
+                        <img src="${event.target.result}" alt="Preview" />
+                        <div class="image-overlay">
+                            <p>Hình ảnh mới</p>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+}

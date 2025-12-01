@@ -1,0 +1,279 @@
+@model IEnumerable<BanNhacCu.Models.NguoiDung>
+
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+    var currentPage = ViewBag.CurrentPage ?? 1;
+    var totalPages = ViewBag.TotalPages ?? 1;
+    var search = ViewBag.Search as string;
+    var role = ViewBag.Role as string;
+}
+
+<div class="admin-content">
+    <!-- Success Message -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Content Header -->
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-users"></i> Quản lý người dùng
+            </h1>
+            <p class="page-subtitle-modern">Quản lý tài khoản, phân quyền và thống kê người dùng</p>
+        </div>
+        <div>
+            <a asp-action="Create" class="btn-modern btn-modern-primary">
+                <i class="fas fa-user-plus"></i> Thêm người dùng
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid-orders">
+        <div class="stat-card-order stat-card-primary">
+            <div class="stat-icon-order">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value-order">@ViewBag.TotalUsers</div>
+                <div class="stat-label-order">Tổng người dùng</div>
+            </div>
+        </div>
+
+        <div class="stat-card-order stat-card-success">
+            <div class="stat-icon-order">
+                <i class="fas fa-user-check"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value-order">@ViewBag.ActiveUsers</div>
+                <div class="stat-label-order">Đang hoạt động</div>
+            </div>
+        </div>
+
+        <div class="stat-card-order stat-card-danger">
+            <div class="stat-icon-order">
+                <i class="fas fa-user-lock"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value-order">@ViewBag.InactiveUsers</div>
+                <div class="stat-label-order">Đã khóa</div>
+            </div>
+        </div>
+
+        <div class="stat-card-order stat-card-warning">
+            <div class="stat-icon-order">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value-order">@ViewBag.AdminCount</div>
+                <div class="stat-label-order">Quản trị viên</div>
+            </div>
+        </div>
+
+        <div class="stat-card-order stat-card-info">
+            <div class="stat-icon-order">
+                <i class="fas fa-user-tag"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value-order">@ViewBag.CustomerCount</div>
+                <div class="stat-label-order">Khách hàng</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Card -->
+    <div class="filter-card">
+        <div class="filter-card-header">
+            <i class="fas fa-filter"></i> Bộ lọc người dùng
+        </div>
+        <div class="filter-card-body">
+            <form asp-action="Index" method="get" class="filter-form-orders">
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-search"></i> Tìm kiếm
+                    </label>
+                    <input type="text" name="search" value="@search" class="filter-input"
+                           placeholder="Tìm theo tên, email, username..." />
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-user-tag"></i> Vai trò
+                    </label>
+                    <select name="role" class="filter-select">
+                        <option value="">Tất cả vai trò</option>
+                        <option value="Admin" selected="@(role == "Admin")">Quản trị viên</option>
+                        <option value="KhachHang" selected="@(role == "KhachHang")">Khách hàng</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn-modern btn-modern-primary">
+                        <i class="fas fa-search"></i> Tìm kiếm
+                    </button>
+                    <a asp-action="Index" class="btn-modern btn-modern-secondary">
+                        <i class="fas fa-redo"></i> Đặt lại
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="orders-table-card">
+        <div class="table-card-header">
+            <div>
+                <h5 class="table-card-title">
+                    <i class="fas fa-table"></i> Danh sách người dùng
+                </h5>
+                <p class="table-card-subtitle">Hiển thị @Model.Count() người dùng</p>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Người dùng</th>
+                        <th>Email</th>
+                        <th>Số điện thoại</th>
+                        <th>Vai trò</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        @foreach (var user in Model)
+                        {
+                            <tr class="@(!user.TrangThai ? "table-inactive" : "")">
+                                <td><strong>#@user.MaNguoiDung</strong></td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="user-avatar-sm">
+                                            @user.HoTen.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold">@user.HoTen</div>
+                                            <small class="text-muted">@("@" + user.TenDangNhap)</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@user.Email</td>
+                                <td>@(user.SoDienThoai ?? "—")</td>
+                                <td>
+                                    @if (user.VaiTro == "Admin")
+                                    {
+                                        <span class="badge-status badge-status-warning">
+                                            <i class="fas fa-shield-alt"></i> Admin
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-status badge-status-info">
+                                            <i class="fas fa-user"></i> Khách hàng
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (user.TrangThai)
+                                    {
+                                        <span class="badge-status badge-status-success">
+                                            <i class="fas fa-check-circle"></i> Hoạt động
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-status badge-status-danger">
+                                            <i class="fas fa-lock"></i> Đã khóa
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <small>@user.NgayTao.ToString("dd/MM/yyyy")</small>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a asp-action="Details" asp-route-id="@user.MaNguoiDung"
+                                           class="btn-action btn-action-view" title="Xem chi tiết">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@user.MaNguoiDung"
+                                           class="btn-action btn-action-edit" title="Sửa">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        @if (user.TrangThai)
+                                        {
+                                            <form asp-action="Delete" asp-route-id="@user.MaNguoiDung" method="post"
+                                                  class="d-inline" onsubmit="return confirm('Bạn có chắc muốn khóa tài khoản này?')">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn-action btn-action-delete" title="Khóa tài khoản">
+                                                    <i class="fas fa-lock"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-action="Restore" asp-route-id="@user.MaNguoiDung" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn-action btn-action-restore" title="Mở khóa">
+                                                    <i class="fas fa-unlock"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">Không tìm thấy người dùng nào</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages > 1)
+    {
+        <div class="pagination-modern-container">
+            <nav>
+                <ul class="pagination-modern">
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(currentPage - 1)"
+                           asp-route-search="@search" asp-route-role="@role">
+                            <i class="fas fa-chevron-left"></i> Trước
+                        </a>
+                    </li>
+
+                    @for (int i = 1; i <= totalPages; i++)
+                    {
+                        <li class="page-item @(i == currentPage ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@i"
+                               asp-route-search="@search" asp-route-role="@role">@i</a>
+                        </li>
+                    }
+
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@(currentPage + 1)"
+                           asp-route-search="@search" asp-route-role="@role">
+                            Sau <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

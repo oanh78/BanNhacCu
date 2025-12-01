@@ -1,0 +1,234 @@
+@model BanNhacCu.Models.NhacCu
+@{
+    ViewData["Title"] = "Chi tiết sản phẩm";
+}
+
+<div class="admin-content">
+    <div class="content-header">
+        <div>
+            <h1 class="page-title">Chi tiết sản phẩm</h1>
+            <p class="page-subtitle">Mã SP: #@Model.MaNhacCu - @Model.TenNhacCu</p>
+        </div>
+        <div>
+            <a asp-area="Admin" asp-controller="Products" asp-action="Edit" asp-route-id="@Model.MaNhacCu" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Sửa
+            </a>
+            <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Thông tin chính -->
+        <div class="col-md-8">
+            <!-- Thông tin cơ bản -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Thông tin cơ bản</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Tên sản phẩm:</strong> @Model.TenNhacCu</p>
+                            <p><strong>Danh mục:</strong> @Model.MaDanhMucNavigation.TenDanhMuc</p>
+                            <p><strong>Thương hiệu:</strong> @(Model.ThuongHieu ?? "Không có")</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Giá gốc:</strong> <span class="text-primary">@string.Format("{0:N0}₫", Model.Gia)</span></p>
+                            @if (Model.GiaKhuyenMai.HasValue && Model.GiaKhuyenMai < Model.Gia)
+                            {
+                                var discount = Math.Round((1 - (Model.GiaKhuyenMai.Value / Model.Gia)) * 100);
+                                <p><strong>Giá KM:</strong> <span class="text-danger">@string.Format("{0:N0}₫", Model.GiaKhuyenMai)</span> <span class="badge bg-danger">-@discount%</span></p>
+                            }
+                            <p><strong>Tồn kho:</strong>
+                                <span class="badge @(Model.SoLuongTon > 10 ? "bg-success" : Model.SoLuongTon > 0 ? "bg-warning" : "bg-danger")">
+                                    @Model.SoLuongTon
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.MoTa))
+                    {
+                        <div class="mb-3">
+                            <strong>Mô tả:</strong>
+                            <p>@Model.MoTa</p>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.ThongSoKyThuat))
+                    {
+                        <div class="mb-3">
+                            <strong>Thông số kỹ thuật:</strong>
+                            <p class="text-muted">@Model.ThongSoKyThuat</p>
+                        </div>
+                    }
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <p><strong>Lượt xem:</strong> @Model.LuotXem</p>
+                            <p><strong>Trạng thái:</strong>
+                                <span class="badge @(Model.TrangThai ? "bg-success" : "bg-secondary")">
+                                    @(Model.TrangThai ? "Đang bán" : "Ngừng bán")
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Ngày tạo:</strong> @Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</p>
+                            @if (Model.NgayCapNhat.HasValue)
+                            {
+                                <p><strong>Cập nhật:</strong> @Model.NgayCapNhat.Value.ToString("dd/MM/yyyy HH:mm")</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Đánh giá -->
+            @if (Model.DanhGia.Any())
+            {
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-star"></i> Đánh giá (@Model.DanhGia.Count())</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Khách hàng</th>
+                                        <th>Điểm</th>
+                                        <th>Nội dung</th>
+                                        <th>Ngày</th>
+                                        <th>Trạng thái</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var review in Model.DanhGia.OrderByDescending(d => d.NgayTao).Take(10))
+                                    {
+                                        <tr>
+                                            <td>@review.MaNguoiDungNavigation.HoTen</td>
+                                            <td>
+                                                @for (int i = 0; i < review.DiemDanhGia; i++)
+                                                {
+                                                    <i class="fas fa-star text-warning"></i>
+                                                }
+                                            </td>
+                                            <td>@(review.NoiDung ?? "-")</td>
+                                            <td>@review.NgayTao.ToString("dd/MM/yyyy")</td>
+                                            <td>
+                                                <span class="badge @(review.TrangThai ? "bg-success" : "bg-secondary")">
+                                                    @(review.TrangThai ? "Hiển thị" : "Ẩn")
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Lịch sử kho -->
+            @if (Model.Khos.Any())
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-warehouse"></i> Lịch sử nhập/xuất kho (@Model.Khos.Count())</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Ngày</th>
+                                        <th>Loại</th>
+                                        <th>Số lượng</th>
+                                        <th>Người thực hiện</th>
+                                        <th>Ghi chú</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var kho in Model.Khos.OrderByDescending(k => k.NgayTao).Take(20))
+                                    {
+                                        <tr>
+                                            <td>@kho.NgayTao.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>
+                                                <span class="badge @(kho.LoaiPhieu == "Nhap" ? "bg-success" : "bg-danger")">
+                                                    @(kho.LoaiPhieu == "Nhap" ? "Nhập kho" : "Xuất kho")
+                                                </span>
+                                            </td>
+                                            <td>@kho.SoLuong</td>
+                                            <td>@(kho.NguoiThucHienNavigation?.HoTen ?? "N/A")</td>
+                                            <td>@(kho.GhiChu ?? "-")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Sidebar bên phải -->
+        <div class="col-md-4">
+            <!-- Hình ảnh -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-image"></i> Hình ảnh</h5>
+                </div>
+                <div class="card-body text-center">
+                    @if (!string.IsNullOrEmpty(Model.HinhAnhChinh))
+                    {
+                        <img src="@Model.HinhAnhChinh" alt="@Model.TenNhacCu" class="img-fluid rounded" />
+                    }
+                    else
+                    {
+                        <div class="no-image-placeholder">
+                            <i class="fas fa-image fa-5x text-muted"></i>
+                            <p class="text-muted mt-2">Chưa có hình ảnh</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-cog"></i> Thao tác</h5>
+                </div>
+                <div class="card-body">
+                    <a asp-area="Admin" asp-controller="Products" asp-action="Edit" asp-route-id="@Model.MaNhacCu" class="btn btn-warning w-100 mb-2">
+                        <i class="fas fa-edit"></i> Sửa sản phẩm
+                    </a>
+
+                    @if (Model.TrangThai)
+                    {
+                        <form asp-area="Admin" asp-controller="Products" asp-action="Delete" asp-route-id="@Model.MaNhacCu" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger w-100 mb-2">
+                                <i class="fas fa-trash"></i> Xóa sản phẩm
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-area="Admin" asp-controller="Products" asp-action="Restore" asp-route-id="@Model.MaNhacCu" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-success w-100 mb-2">
+                                <i class="fas fa-undo"></i> Khôi phục
+                            </button>
+                        </form>
+                    }
+
+                    <a asp-area="Customer" asp-controller="Products" asp-action="Details" asp-route-id="@Model.MaNhacCu" target="_blank" class="btn btn-info w-100">
+                        <i class="fas fa-eye"></i> Xem trên web
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
