@@ -1,0 +1,59 @@
+@model List<BanNhacCu.ViewComponents.NotificationItem>
+
+<div class="notifications-dropdown">
+    <div class="notifications-header">
+        <h6 class="mb-0">
+            <i class="fas fa-bell"></i> Thông báo
+        </h6>
+        @if (Model.Any())
+        {
+            <span class="badge bg-primary">@Model.Count</span>
+        }
+    </div>
+
+    <div class="notifications-body">
+        @if (!Model.Any())
+        {
+            <div class="notification-empty">
+                <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
+                <p class="text-muted mb-0">Không có thông báo mới</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var notification in Model)
+            {
+                <a href="@notification.Url" class="notification-item notification-@notification.Type">
+                    <div class="notification-icon bg-@notification.IconColor">
+                        <i class="fas @notification.Icon"></i>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">@notification.Title</div>
+                        <div class="notification-message">@notification.Message</div>
+                        <div class="notification-time">
+                            <i class="far fa-clock"></i>
+                            @{
+                                var timeSpan = DateTime.Now - notification.Time;
+                                var timeText = timeSpan.TotalMinutes < 60
+                                    ? $"{(int)timeSpan.TotalMinutes} phút trước"
+                                    : timeSpan.TotalHours < 24
+                                        ? $"{(int)timeSpan.TotalHours} giờ trước"
+                                        : $"{(int)timeSpan.TotalDays} ngày trước";
+                            }
+                            @timeText
+                        </div>
+                    </div>
+                </a>
+            }
+        }
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="notifications-footer">
+            <a href="/admin/orders?status=ChoXacNhan" class="btn-view-all">
+                Xem tất cả <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    }
+</div>

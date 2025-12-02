@@ -1,0 +1,217 @@
+@model BanNhacCu.Models.DonHang
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+}
+
+<link rel="stylesheet" href="~/css/customer-orders.css" />
+
+<div class="order-details-page">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a asp-area="Customer" asp-controller="Orders" asp-action="Index">Đơn hàng của tôi</a>
+            <span>/</span>
+            <span>@Model.MaDonHangCode</span>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Chi Tiết Đơn Hàng</h1>
+            <div class="header-right">
+                @switch (Model.TrangThaiDonHang)
+                {
+                    case "ChoXacNhan":
+                        <span class="status-badge-large status-pending">⏳ Chờ xác nhận</span>
+                        break;
+                    case "DaXacNhan":
+                        <span class="status-badge-large status-confirmed">✓ Đã xác nhận</span>
+                        break;
+                    case "DangGiao":
+                        <span class="status-badge-large status-shipping">🚚 Đang giao</span>
+                        break;
+                    case "DaGiao":
+                        <span class="status-badge-large status-delivered">✓ Đã giao</span>
+                        break;
+                    case "DaHuy":
+                        <span class="status-badge-large status-cancelled">✗ Đã hủy</span>
+                        break;
+                }
+            </div>
+        </div>
+
+        <div class="details-content">
+            <!-- Order Info Card -->
+            <div class="info-card">
+                <h3>Thông tin đơn hàng</h3>
+                <div class="info-row">
+                    <span class="info-label">Mã đơn hàng:</span>
+                    <span class="info-value"><strong>@Model.MaDonHangCode</strong></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Ngày đặt:</span>
+                    <span class="info-value">@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Phương thức thanh toán:</span>
+                    <span class="info-value">@Model.PhuongThucThanhToan</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Trạng thái thanh toán:</span>
+                    @if (Model.TrangThaiThanhToan == "DaThanhToan")
+                    {
+                        <span class="badge-paid">✓ Đã thanh toán</span>
+                    }
+                    else
+                    {
+                        <span class="badge-unpaid">⏳ Chưa thanh toán</span>
+                    }
+                </div>
+            </div>
+
+            <!-- Recipient Info -->
+            <div class="info-card">
+                <h3>Thông tin người nhận</h3>
+                <div class="info-row">
+                    <span class="info-label">Họ và tên:</span>
+                    <span class="info-value">@Model.TenNguoiNhan</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Số điện thoại:</span>
+                    <span class="info-value">@Model.SoDienThoaiNhan</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Địa chỉ giao hàng:</span>
+                    <span class="info-value">@Model.DiaChiGiaoHang</span>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.GhiChu))
+                {
+                    <div class="info-row">
+                        <span class="info-label">Ghi chú:</span>
+                        <span class="info-value">@Model.GhiChu</span>
+                    </div>
+                }
+            </div>
+
+            <!-- Order Items -->
+            <div class="items-card">
+                <h3>Sản phẩm đã đặt</h3>
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Đơn giá</th>
+                            <th>Số lượng</th>
+                            <th>Thành tiền</th>
+                            @if (Model.TrangThaiDonHang == "DaGiao")
+                            {
+                                <th style="width: 150px; text-align: center;">Thao tác</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.ChiTietDonHangs)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="product-info">
+                                        @if (!string.IsNullOrEmpty(item.MaNhacCuNavigation?.HinhAnhChinh))
+                                        {
+                                            <img src="@item.MaNhacCuNavigation.HinhAnhChinh" alt="@item.TenNhacCu" class="product-image" />
+                                        }
+                                        <div class="product-name">@item.TenNhacCu</div>
+                                    </div>
+                                </td>
+                                <td>@string.Format("{0:N0}₫", item.DonGia)</td>
+                                <td>@item.SoLuong</td>
+                                <td class="item-total">@string.Format("{0:N0}₫", item.ThanhTien)</td>
+                                @if (Model.TrangThaiDonHang == "DaGiao")
+                                {
+                                    <td style="text-align: center;">
+                                        <a asp-area="Customer"
+                                           asp-controller="Reviews"
+                                           asp-action="Create"
+                                           asp-route-productId="@item.MaNhacCu"
+                                           asp-route-orderId="@Model.MaDonHang"
+                                           class="btn-review"
+                                           title="Viết đánh giá">
+                                            <i class="fas fa-star"></i> Đánh giá
+                                        </a>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="summary-card">
+                <div class="summary-row">
+                    <span>Tạm tính:</span>
+                    <span>@string.Format("{0:N0}₫", Model.TongTien)</span>
+                </div>
+                <div class="summary-row">
+                    <span>Phí vận chuyển:</span>
+                    <span>@string.Format("{0:N0}₫", Model.PhiVanChuyen)</span>
+                </div>
+                <div class="summary-divider"></div>
+                <div class="summary-row summary-total">
+                    <span>Tổng thanh toán:</span>
+                    <strong>@string.Format("{0:N0}₫", Model.TongThanhToan)</strong>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="details-actions">
+                <a asp-area="Customer" asp-controller="Orders" asp-action="Index" class="btn-back">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                    Quay lại
+                </a>
+                @if (Model.TrangThaiDonHang == "ChoXacNhan")
+                {
+                    <button type="button" class="btn-cancel-order-large" onclick="cancelOrder(@Model.MaDonHang, '@Model.MaDonHangCode')">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="15" y1="9" x2="9" y2="15"></line>
+                            <line x1="9" y1="9" x2="15" y2="15"></line>
+                        </svg>
+                        Hủy đơn hàng
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function cancelOrder(orderId, orderCode) {
+            if (!confirm(`Bạn có chắc muốn hủy đơn hàng ${orderCode}?\n\nSố lượng sản phẩm sẽ được hoàn trả vào kho.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/Orders/Cancel?id=${orderId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(result.message);
+                    window.location.href = '/Orders';
+                } else {
+                    alert(result.message);
+                }
+            } catch (error) {
+                console.error('Error canceling order:', error);
+                alert('Có lỗi xảy ra. Vui lòng thử lại.');
+            }
+        }
+    </script>
+}

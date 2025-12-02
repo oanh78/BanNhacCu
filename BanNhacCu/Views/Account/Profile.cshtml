@@ -1,0 +1,125 @@
+@model BanNhacCu.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = "Thông tin tài khoản";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Success Message -->
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- Profile Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-circle"></i> Thông tin tài khoản
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form asp-area="" asp-controller="Account" asp-action="Profile" method="post">
+                        <div asp-validation-summary="All" class="text-danger"></div>
+
+                        <!-- Account Info Section -->
+                        <div class="mb-4">
+                            <h5 class="border-bottom pb-2">
+                                <i class="fas fa-info-circle text-primary"></i> Thông tin cơ bản
+                            </h5>
+                            <div class="row mt-3">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Tên đăng nhập</label>
+                                    <input type="text" class="form-control" value="@Model.TenDangNhap" disabled />
+                                    <small class="text-muted">Không thể thay đổi tên đăng nhập</small>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Vai trò</label>
+                                    <input type="text" class="form-control" value="@Model.VaiTro" disabled />
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">Ngày tạo tài khoản</label>
+                                    <input type="text" class="form-control" value="@Model.NgayTao?.ToString("dd/MM/yyyy HH:mm")" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Personal Info Section -->
+                        <div class="mb-4">
+                            <h5 class="border-bottom pb-2">
+                                <i class="fas fa-user-edit text-success"></i> Thông tin cá nhân
+                            </h5>
+                            <div class="row mt-3">
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="HoTen" class="form-label"></label>
+                                    <input asp-for="HoTen" class="form-control" placeholder="Nhập họ và tên" />
+                                    <span asp-validation-for="HoTen" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="Email" class="form-label"></label>
+                                    <input asp-for="Email" class="form-control" type="email" placeholder="example@email.com" />
+                                    <span asp-validation-for="Email" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="SoDienThoai" class="form-label"></label>
+                                    <input asp-for="SoDienThoai" class="form-control" placeholder="0123456789" />
+                                    <span asp-validation-for="SoDienThoai" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label asp-for="DiaChi" class="form-label"></label>
+                                    <textarea asp-for="DiaChi" class="form-control" rows="3" placeholder="Nhập địa chỉ đầy đủ"></textarea>
+                                    <span asp-validation-for="DiaChi" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Change Password Section -->
+                        <div class="mb-4">
+                            <h5 class="border-bottom pb-2">
+                                <i class="fas fa-key text-warning"></i> Đổi mật khẩu (Tùy chọn)
+                            </h5>
+                            <div class="alert alert-info mt-3">
+                                <i class="fas fa-info-circle"></i> Chỉ điền nếu bạn muốn thay đổi mật khẩu. Bỏ trống nếu giữ nguyên.
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-12 mb-3">
+                                    <label asp-for="CurrentPassword" class="form-label"></label>
+                                    <input asp-for="CurrentPassword" class="form-control" placeholder="Nhập mật khẩu hiện tại" />
+                                    <span asp-validation-for="CurrentPassword" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="NewPassword" class="form-label"></label>
+                                    <input asp-for="NewPassword" class="form-control" placeholder="Nhập mật khẩu mới" />
+                                    <span asp-validation-for="NewPassword" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                                    <input asp-for="ConfirmPassword" class="form-control" placeholder="Nhập lại mật khẩu mới" />
+                                    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between">
+                            <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

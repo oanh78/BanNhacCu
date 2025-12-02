@@ -15,6 +15,15 @@ async function addToCart(productId, quantity = 1) {
             })
         });
 
+        // Nếu 401 Unauthorized, redirect về login
+        if (response.status === 401) {
+            showNotification('error', 'Vui lòng đăng nhập để thêm vào giỏ hàng');
+            setTimeout(() => {
+                window.location.href = '/Account/Login?returnUrl=' + encodeURIComponent(window.location.pathname);
+            }, 2000);
+            return;
+        }
+
         const result = await response.json();
 
         if (result.success) {
@@ -26,6 +35,13 @@ async function addToCart(productId, quantity = 1) {
         } else {
             // Hiển thị thông báo lỗi
             showNotification('error', result.message);
+
+            // Nếu message yêu cầu đăng nhập, redirect về login sau 2 giây
+            if (result.message && result.message.includes('đăng nhập')) {
+                setTimeout(() => {
+                    window.location.href = '/Account/Login?returnUrl=' + encodeURIComponent(window.location.pathname);
+                }, 2000);
+            }
         }
     } catch (error) {
         console.error('Error adding to cart:', error);
@@ -104,12 +120,11 @@ async function removeItem(itemId) {
     }
 
     try {
-        const response = await fetch('/Cart/RemoveItem', {
+        const response = await fetch(`/Cart/RemoveItem?id=${itemId}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(itemId)
+            }
         });
 
         const result = await response.json();
@@ -408,12 +423,107 @@ function showNotification(type, message) {
     }, 5000);
 }
 
+// ===== CHECKBOX SELECTION =====
+
+// Toggle chọn tất cả sản phẩm
+function toggleSelectAll(checkbox) {
+    const itemCheckboxes = document.querySelectorAll('.item-checkbox');
+    itemCheckboxes.forEach(cb => {
+        cb.checked = checkbox.checked;
+    });
+    updateCartSummaryFromCheckboxes();
+}
+
+// Cập nhật tóm tắt giỏ hàng dựa trên checkbox được chọn
+function updateCartSummaryFromCheckboxes() {
+    const selectedItems = document.querySelectorAll('.item-checkbox:checked');
+    const selectAllCheckbox = document.getElementById('select-all');
+    const allCheckboxes = document.querySelectorAll('.item-checkbox');
+
+    // Cập nhật trạng thái "Chọn tất cả"
+    if (selectAllCheckbox) {
+        selectAllCheckbox.checked = selectedItems.length === allCheckboxes.length;
+    }
+
+    // Tính toán tổng tiền chỉ cho sản phẩm được chọn
+    let totalAmount = 0;
+    let totalQuantity = 0;
+
+    selectedItems.forEach(checkbox => {
+        const itemId = checkbox.getAttribute('data-item-id');
+        const itemElement = document.querySelector(`.cart-item[data-item-id="${itemId}"]`);
+
+        if (itemElement) {
+            const price = parseFloat(itemElement.getAttribute('data-price'));
+            const quantity = parseInt(itemElement.getAttribute('data-quantity'));
+            totalAmount += price * quantity;
+            totalQuantity += quantity;
+        }
+    });
+
+    // Cập nhật UI
+    const subtotalElement = document.querySelector('.summary-subtotal');
+    if (subtotalElement) {
+        subtotalElement.textContent = formatCurrency(totalAmount);
+    }
+
+    // Cập nhật số lượng
+    const countElements = document.querySelectorAll('.page-subtitle strong, .summary-row span');
+    countElements.forEach(el => {
+        if (el.parentElement.textContent.includes('sản phẩm')) {
+            el.textContent = totalQuantity;
+        }
+    });
+
+    // Cập nhật tổng thanh toán
+    const shippingElement = document.querySelector('.summary-shipping');
+    const shipping = totalAmount > 0 ? (shippingElement ? parseCurrency(shippingElement.textContent) : 30000) : 0;
+    const totalPayment = totalAmount + shipping;
+
+    const totalElement = document.querySelector('.summary-total-value');
+    if (totalElement) {
+        totalElement.textContent = formatCurrency(totalPayment);
+    }
+
+    // Visual feedback cho items không được chọn
+    allCheckboxes.forEach(checkbox => {
+        const itemId = checkbox.getAttribute('data-item-id');
+        const itemElement = document.querySelector(`.cart-item[data-item-id="${itemId}"]`);
+        if (itemElement) {
+            if (checkbox.checked) {
+                itemElement.style.opacity = '1';
+                itemElement.style.background = 'white';
+            } else {
+                itemElement.style.opacity = '0.5';
+                itemElement.style.background = '#f8f9fa';
+            }
+        }
+    });
+
+    // Disable nút thanh toán nếu không có sản phẩm nào được chọn
+    const checkoutBtn = document.querySelector('.btn-checkout');
+    if (checkoutBtn) {
+        if (selectedItems.length === 0) {
+            checkoutBtn.style.opacity = '0.5';
+            checkoutBtn.style.pointerEvents = 'none';
+            checkoutBtn.style.cursor = 'not-allowed';
+        } else {
+            checkoutBtn.style.opacity = '1';
+            checkoutBtn.style.pointerEvents = 'auto';
+            checkoutBtn.style.cursor = 'pointer';
+        }
+    }
+}
+
 // ===== INITIALIZATION =====
 document.addEventListener('DOMContentLoaded', function() {
     console.log('🛒 Cart module initialized - Orilune Melody');
 
     // Load cart count on page load
     loadCartCount();
+
+    // Initialize cart summary based on checkboxes
+    updateCartSummaryFromCheckboxes();
 
     // Validate quantity inputs
     const quantityInputs = document.querySelectorAll('.quantity-input, .qty-input');
@@ -437,6 +547,13 @@ document.addEventListener('DOMContentLoaded', function() {
 async function loadCartCount() {
     try {
         const response = await fetch('/Cart/GetCartCount');
+
+        // Nếu 401 Unauthorized, user chưa đăng nhập - không cần hiển thị badge
+        if (response.status === 401) {
+            updateCartBadge(0);
+            return;
+        }
+
         const data = await response.json();
 
         if (data && typeof data.count !== 'undefined') {
@@ -444,5 +561,179 @@ async function loadCartCount() {
         }
     } catch (error) {
         console.error('Error loading cart count:', error);
+        updateCartBadge(0);
     }
 }
+
+// ===== CHECKOUT MODAL =====
+
+// Mở modal checkout
+function openCheckoutModal() {
+    const selectedCheckboxes = document.querySelectorAll('.item-checkbox:checked');
+
+    if (selectedCheckboxes.length === 0) {
+        showNotification('warning', 'Vui lòng chọn ít nhất 1 sản phẩm để đặt hàng');
+        return;
+    }
+
+    // Lấy thông tin user để auto-fill (nếu có trong hidden fields hoặc data attributes)
+    const userName = document.querySelector('[data-user-name]')?.getAttribute('data-user-name') || '';
+    const userPhone = document.querySelector('[data-user-phone]')?.getAttribute('data-user-phone') || '';
+    const userAddress = document.querySelector('[data-user-address]')?.getAttribute('data-user-address') || '';
+
+    // Auto-fill form
+    document.getElementById('checkout-name').value = userName;
+    document.getElementById('checkout-phone').value = userPhone;
+    document.getElementById('checkout-address').value = userAddress;
+
+    // Hiển thị danh sách sản phẩm được chọn
+    const itemsList = document.getElementById('checkout-items-list');
+    itemsList.innerHTML = '';
+
+    let totalAmount = 0;
+    let totalQuantity = 0;
+
+    selectedCheckboxes.forEach(checkbox => {
+        const itemId = checkbox.getAttribute('data-item-id');
+        const itemElement = document.querySelector(`.cart-item[data-item-id="${itemId}"]`);
+
+        if (itemElement) {
+            const price = parseFloat(itemElement.getAttribute('data-price'));
+            const quantity = parseInt(itemElement.getAttribute('data-quantity'));
+            const productName = itemElement.querySelector('.cart-item-name a')?.textContent || '';
+            const productImage = itemElement.querySelector('.cart-item-image img')?.src || '';
+
+            totalAmount += price * quantity;
+            totalQuantity += quantity;
+
+            // Tạo item HTML
+            const itemHtml = `
+                <div class="checkout-item">
+                    <img src="${productImage}" alt="${productName}" class="checkout-item-image" onerror="this.style.display='none'" />
+                    <div class="checkout-item-info">
+                        <div class="checkout-item-name">${productName}</div>
+                        <div class="checkout-item-meta">
+                            Số lượng: ${quantity} × ${formatCurrency(price)}
+                        </div>
+                    </div>
+                    <div class="checkout-item-total">${formatCurrency(price * quantity)}</div>
+                </div>
+            `;
+            itemsList.innerHTML += itemHtml;
+        }
+    });
+
+    // Cập nhật summary
+    document.getElementById('checkout-item-count').textContent = totalQuantity;
+    document.getElementById('checkout-subtotal').textContent = formatCurrency(totalAmount);
+
+    const shipping = totalAmount > 0 ? 30000 : 0;
+    document.getElementById('checkout-shipping').textContent = formatCurrency(shipping);
+    document.getElementById('checkout-total').textContent = formatCurrency(totalAmount + shipping);
+
+    // Hiển thị modal
+    const modal = document.getElementById('checkoutModal');
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+
+    // Animation
+    setTimeout(() => {
+        modal.classList.add('show');
+    }, 10);
+}
+
+// Đóng modal checkout
+function closeCheckoutModal() {
+    const modal = document.getElementById('checkoutModal');
+    modal.classList.remove('show');
+    document.body.style.overflow = 'auto';
+
+    setTimeout(() => {
+        modal.style.display = 'none';
+    }, 300);
+}
+
+// Xử lý submit form checkout
+document.addEventListener('DOMContentLoaded', function() {
+    const checkoutForm = document.getElementById('checkoutForm');
+    if (checkoutForm) {
+        checkoutForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Lấy IDs của items được chọn
+            const selectedCheckboxes = document.querySelectorAll('.item-checkbox:checked');
+            const selectedItemIds = Array.from(selectedCheckboxes).map(cb =>
+                parseInt(cb.getAttribute('data-item-id'))
+            );
+
+            if (selectedItemIds.length === 0) {
+                showNotification('warning', 'Vui lòng chọn ít nhất 1 sản phẩm');
+                return;
+            }
+
+            // Lấy dữ liệu form
+            const formData = {
+                SelectedItemIds: selectedItemIds,
+                TenNguoiNhan: document.getElementById('checkout-name').value.trim(),
+                SoDienThoaiNhan: document.getElementById('checkout-phone').value.trim(),
+                DiaChiGiaoHang: document.getElementById('checkout-address').value.trim(),
+                GhiChu: document.getElementById('checkout-note').value.trim()
+            };
+
+            // Validation
+            if (!formData.TenNguoiNhan || !formData.SoDienThoaiNhan || !formData.DiaChiGiaoHang) {
+                showNotification('error', 'Vui lòng điền đầy đủ thông tin người nhận');
+                return;
+            }
+
+            // Disable button để tránh double-click
+            const submitBtn = checkoutForm.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span>Đang xử lý...</span>';
+
+            try {
+                const response = await fetch('/Cart/PlaceOrder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Đóng modal
+                    closeCheckoutModal();
+
+                    // Hiển thị thông báo thành công
+                    showNotification('success', result.message);
+
+                    // Redirect về trang chủ sau 2 giây
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+                } else {
+                    showNotification('error', result.message);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Xác nhận đặt hàng
+                    `;
+                }
+            } catch (error) {
+                console.error('Error placing order:', error);
+                showNotification('error', 'Có lỗi xảy ra khi đặt hàng. Vui lòng thử lại.');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    Xác nhận đặt hàng
+                `;
+            }
+        });
+    }
+});

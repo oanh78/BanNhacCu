@@ -11,6 +11,14 @@
             </h1>
             <p class="page-subtitle-modern">Thống kê doanh thu và hiệu suất kinh doanh</p>
         </div>
+        <div class="d-flex gap-2">
+            @* <a asp-action="ExportExcel" class="btn-modern btn-modern-success">
+                <i class="fas fa-file-excel"></i> Export Excel
+            </a> *@
+            <a asp-action="ExportPDF" class="btn-modern btn-modern-danger text-white">
+                <i class="fas fa-file-pdf text-white"></i> Export PDF
+            </a>
+        </div>
     </div>
 
     <!-- Revenue Stats -->
@@ -63,7 +71,7 @@
     <!-- Row: Top Products & Category Revenue -->
     <div class="row">
         <!-- Top Products -->
-        <div class="col-lg-6">
+        @* <div class="col-lg-6">
             <div class="details-card mb-4">
                 <div class="details-card-header">
                     <i class="fas fa-fire"></i> Top 10 Sản phẩm bán chạy
@@ -130,10 +138,10 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> *@
 
         <!-- Category Revenue -->
-        <div class="col-lg-6">
+        @* <div class="col-lg-6">
             <div class="details-card mb-4">
                 <div class="details-card-header">
                     <i class="fas fa-chart-pie"></i> Doanh thu theo danh mục
@@ -190,21 +198,161 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> *@
     </div>
 
-    <!-- Coming Soon: Charts -->
-    <div class="details-card">
-        <div class="details-card-header">
-            <i class="fas fa-chart-area"></i> Biểu đồ doanh thu
+    <!-- Inventory Reports -->
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <div class="details-card">
+                <div class="details-card-header">
+                    <i class="fas fa-exclamation-triangle text-warning"></i> Sản phẩm sắp hết hàng
+                </div>
+                <div class="details-card-body p-0">
+                    <div class="table-responsive">
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th>Danh mục</th>
+                                    <th>Tồn kho</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var lowStock = ViewBag.LowStockProducts as List<BanNhacCu.Models.NhacCu>;
+                                }
+                                @if (lowStock != null && lowStock.Any())
+                                {
+                                    foreach (var item in lowStock)
+                                    {
+                                        <tr>
+                                            <td><strong>@item.TenNhacCu</strong></td>
+                                            <td>@item.MaDanhMucNavigation?.TenDanhMuc</td>
+                                            <td>
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="fas fa-boxes"></i> @item.SoLuongTon
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="3" class="text-center py-4">
+                                            <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                                            <p class="text-muted">Tất cả sản phẩm đều đủ hàng!</p>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="details-card-body">
-            <div class="coming-soon">
-                <i class="fas fa-construction fa-3x text-muted mb-3"></i>
-                <h4>Đang phát triển</h4>
-                <p class="text-muted">Biểu đồ doanh thu theo thời gian sẽ được cập nhật sớm</p>
-                <small class="text-muted">Sử dụng Chart.js để hiển thị biểu đồ tương tác</small>
+
+        @* <div class="col-lg-6">
+            <div class="details-card">
+                <div class="details-card-header">
+                    <i class="fas fa-chart-bar"></i> Tồn kho theo danh mục
+                </div>
+                <div class="details-card-body p-0">
+                    <div class="table-responsive">
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>Danh mục</th>
+                                    <th>SP</th>
+                                    <th>Tổng tồn</th>
+                                    <th>Sắp hết</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var stockByCat = ViewBag.StockByCategory as List<dynamic>;
+                                }
+                                @if (stockByCat != null && stockByCat.Any())
+                                {
+                                    foreach (var item in stockByCat)
+                                    {
+                                        if (item.Category != null)
+                                        {
+                                            <tr>
+                                                <td><strong>@item.Category.TenDanhMuc</strong></td>
+                                                <td>@item.ProductCount</td>
+                                                <td><strong class="text-primary">@item.TotalStock</strong></td>
+                                                <td>
+                                                    @if (item.LowStockCount > 0)
+                                                    {
+                                                        <span class="badge bg-warning">@item.LowStockCount</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-success">✓</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div> *@
+    </div>
+
+    <!-- Product Performance -->
+    <div class="details-card mb-4">
+        <div class="details-card-header">
+            <i class="fas fa-chart-line"></i> Sản phẩm bán chậm (Top 10)
+        </div>
+        <div class="details-card-body p-0">
+            <div class="table-responsive">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Danh mục</th>
+                            <th>Tồn kho</th>
+                            <th>Lượt xem</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var slowMovers = ViewBag.SlowMovers as List<BanNhacCu.Models.NhacCu>;
+                        }
+                        @if (slowMovers != null && slowMovers.Any())
+                        {
+                            foreach (var item in slowMovers)
+                            {
+                                <tr>
+                                    <td><strong>@item.TenNhacCu</strong></td>
+                                    <td>@item.MaDanhMucNavigation?.TenDanhMuc</td>
+                                    <td>@item.SoLuongTon</td>
+                                    <td>@item.LuotXem</td>
+                                    <td>
+                                        <span class="badge bg-danger">Bán chậm</span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-4">
+                                    <p class="text-muted">Tất cả sản phẩm đều bán tốt!</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 </div>
+

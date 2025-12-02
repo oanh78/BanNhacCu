@@ -1,11 +1,25 @@
 @model BanNhacCu.ViewModels.CartViewModel
+@inject Microsoft.AspNetCore.Identity.UserManager<BanNhacCu.Models.ApplicationUser> UserManager
+@inject BanNhacCu.Data.ApplicationDbContext DbContext
 @{
     ViewData["Title"] = "Giỏ hàng của bạn";
+
+    // Lấy thông tin user để auto-fill
+    var currentUser = await UserManager.GetUserAsync(User);
+    BanNhacCu.Models.NguoiDung? nguoiDung = null;
+    if (currentUser != null && currentUser.MaNguoiDung.HasValue)
+    {
+        nguoiDung = await DbContext.NguoiDungs.FindAsync(currentUser.MaNguoiDung.Value);
+    }
 }
 
 <link rel="stylesheet" href="~/css/cart.css" />
+<link rel="stylesheet" href="~/css/checkout-modal.css" />
 
-<div class="cart-page">
+<div class="cart-page"
+     data-user-name="@(nguoiDung?.HoTen ?? "")"
+     data-user-phone="@(nguoiDung?.SoDienThoai ?? "")"
+     data-user-address="@(nguoiDung?.DiaChi ?? "")">
     <div class="container">
         <!-- Page Header -->
         <div class="page-header">
@@ -42,7 +56,10 @@
                 <!-- Cart Items -->
                 <div class="cart-items-section">
                     <div class="cart-items-header">
-                        <h2>Sản phẩm</h2>
+                        <div class="header-left">
+                            <input type="checkbox" id="select-all" class="cart-checkbox" onchange="toggleSelectAll(this)" checked />
+                            <label for="select-all" style="cursor: pointer; margin-left: 8px; font-weight: 600;">Chọn tất cả (@Model.Items.Count sản phẩm)</label>
+                        </div>
                         <button type="button" class="btn-clear-cart" onclick="clearCart()">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polyline points="3 6 5 6 21 6"></polyline>
@@ -55,7 +72,16 @@
                     <div class="cart-items-list">
                         @foreach (var item in Model.Items)
                         {
-                            <div class="cart-item" data-item-id="@item.MaChiTietGioHang">
+                            <div class="cart-item" data-item-id="@item.MaChiTietGioHang" data-price="@item.GiaTaiThoiDiem" data-quantity="@item.SoLuong">
+                                <!-- Checkbox -->
+                                <div class="cart-item-checkbox">
+                                    <input type="checkbox"
+                                           class="item-checkbox cart-checkbox"
+                                           data-item-id="@item.MaChiTietGioHang"
+                                           onchange="updateCartSummaryFromCheckboxes()"
+                                           checked />
+                                </div>
+
                                 <!-- Product Image -->
                                 <div class="cart-item-image">
                                     <a asp-controller="Product" asp-action="Details" asp-route-id="@item.MaNhacCu">
@@ -181,14 +207,14 @@
                         </div>
 
                         <div class="summary-actions">
-                            <a asp-controller="Checkout" asp-action="Index" class="btn-checkout">
+                            <button type="button" class="btn-checkout" onclick="openCheckoutModal()">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
                                     <line x1="1" y1="10" x2="23" y2="10"></line>
                                 </svg>
                                 Tiến hành thanh toán
-                            </a>
-                            <a asp-area="Customer" asp-controller="Product" asp-action="Index" class="btn-continue">
+                            </button>
+                            <a asp-area="Customer" asp-controller="Products" asp-action="Index" class="btn-continue">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <polyline points="15 18 9 12 15 6"></polyline>
                                 </svg>
@@ -225,6 +251,148 @@
                 </div>
             </div>
         }
+    </div>
+</div>
+
+<!-- Checkout Modal -->
+<div id="checkoutModal" class="checkout-modal" style="display: none;">
+    <div class="checkout-modal-overlay" onclick="closeCheckoutModal()"></div>
+    <div class="checkout-modal-content">
+        <!-- Modal Header -->
+        <div class="checkout-modal-header">
+            <h2>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 28px; height: 28px; margin-right: 10px;">
+                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                    <line x1="1" y1="10" x2="23" y2="10"></line>
+                </svg>
+                Xác Nhận Đặt Hàng
+            </h2>
+            <button type="button" class="checkout-modal-close" onclick="closeCheckoutModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="checkout-modal-body">
+            <form id="checkoutForm">
+                <!-- Thông tin người nhận -->
+                <div class="checkout-section">
+                    <h3 class="checkout-section-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        Thông tin người nhận
+                    </h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Họ và tên <span class="required">*</span></label>
+                            <input type="text" id="checkout-name" name="TenNguoiNhan" class="form-control" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Số điện thoại <span class="required">*</span></label>
+                            <input type="tel" id="checkout-phone" name="SoDienThoaiNhan" class="form-control" required />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Địa chỉ giao hàng <span class="required">*</span></label>
+                        <input type="text" id="checkout-address" name="DiaChiGiaoHang" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Ghi chú (không bắt buộc)</label>
+                        <textarea id="checkout-note" name="GhiChu" class="form-control" rows="3" placeholder="Ví dụ: Giao hàng giờ hành chính..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Sản phẩm đã chọn -->
+                <div class="checkout-section">
+                    <h3 class="checkout-section-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                        Sản phẩm (<span id="checkout-item-count">0</span>)
+                    </h3>
+                    <div id="checkout-items-list" class="checkout-items-list">
+                        <!-- Sẽ được điền bởi JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Phương thức thanh toán -->
+                <div class="checkout-section">
+                    <h3 class="checkout-section-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23"></line>
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                        </svg>
+                        Phương thức thanh toán
+                    </h3>
+                    <div class="payment-methods">
+                        <label class="payment-method active">
+                            <input type="radio" name="payment" value="Tiền mặt" checked />
+                            <div class="payment-method-content">
+                                <div class="payment-icon">💵</div>
+                                <div class="payment-info">
+                                    <strong>Tiền mặt (COD)</strong>
+                                    <span>Thanh toán khi nhận hàng</span>
+                                </div>
+                                <div class="payment-check">✓</div>
+                            </div>
+                        </label>
+                        <label class="payment-method disabled">
+                            <div class="payment-method-content">
+                                <div class="payment-icon">💳</div>
+                                <div class="payment-info">
+                                    <strong>Chuyển khoản</strong>
+                                    <span class="badge-dev">Đang phát triển</span>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="payment-method disabled">
+                            <div class="payment-method-content">
+                                <div class="payment-icon">🏦</div>
+                                <div class="payment-info">
+                                    <strong>Ví điện tử</strong>
+                                    <span class="badge-dev">Đang phát triển</span>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Tóm tắt đơn hàng -->
+                <div class="checkout-summary">
+                    <div class="summary-row">
+                        <span>Tạm tính</span>
+                        <span id="checkout-subtotal">0₫</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Phí vận chuyển</span>
+                        <span id="checkout-shipping">30.000₫</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row summary-total">
+                        <span>Tổng thanh toán</span>
+                        <span id="checkout-total">0₫</span>
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="checkout-modal-footer">
+                    <button type="button" class="btn-cancel" onclick="closeCheckoutModal()">Hủy</button>
+                    <button type="submit" class="btn-confirm">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Xác nhận đặt hàng
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 

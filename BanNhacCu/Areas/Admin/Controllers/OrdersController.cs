@@ -1,4 +1,5 @@
 using BanNhacCu.Data;
+using BanNhacCu.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,11 +12,13 @@ public class OrdersController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly ILogger<OrdersController> _logger;
+    private readonly InvoiceService _invoiceService;
 
-    public OrdersController(ApplicationDbContext context, ILogger<OrdersController> logger)
+    public OrdersController(ApplicationDbContext context, ILogger<OrdersController> logger, InvoiceService invoiceService)
     {
         _context = context;
         _logger = logger;
+        _invoiceService = invoiceService;
     }
 
     // GET: /admin/orders
@@ -340,6 +343,38 @@ public class OrdersController : Controller
         {
             _logger.LogError(ex, "Lỗi khi cập nhật đơn hàng {OrderId}", id);
             TempData["ErrorMessage"] = "Có lỗi xảy ra khi cập nhật đơn hàng.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+    }
+
+    // GET: /admin/orders/export-invoice/5 - Export invoice to PDF
+    public async Task<IActionResult> ExportInvoice(int id)
+    {
+        try
+        {
+            var order = await _context.DonHangs
+                .Include(d => d.MaNguoiDungNavigation)
+                .Include(d => d.ChiTietDonHangs)
+                .ThenInclude(c => c.MaNhacCuNavigation)
+                .FirstOrDefaultAsync(d => d.MaDonHang == id);
+
+            if (order == null)
+            {
+                TempData["ErrorMessage"] = "Không tìm thấy đơn hàng!";
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Generate PDF
+            var pdfBytes = _invoiceService.GenerateInvoicePdf(order);
+
+            // Return PDF file
+            var fileName = $"HoaDon_{order.MaDonHangCode}_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+            return File(pdfBytes, "application/pdf", fileName);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Lỗi khi xuất hóa đơn PDF cho đơn hàng {OrderId}", id);
+            TempData["ErrorMessage"] = "Có lỗi xảy ra khi xuất hóa đơn PDF.";
             return RedirectToAction(nameof(Details), new { id });
         }
     }

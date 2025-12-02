@@ -1,0 +1,348 @@
+@{
+    ViewData["Title"] = "Viết đánh giá";
+    var product = ViewBag.Product as BanNhacCu.Models.NhacCu;
+}
+
+@section Styles {
+    <style>
+        .review-page {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 15px;
+        }
+
+        .review-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .review-header {
+            background: linear-gradient(135deg, #FF6B35 0%, #FF5722 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .review-header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin: 0 0 10px 0;
+        }
+
+        .review-header p {
+            font-size: 16px;
+            opacity: 0.95;
+            margin: 0;
+        }
+
+        .product-info {
+            display: flex;
+            align-items: center;
+            padding: 25px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .product-info img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 20px;
+        }
+
+        .product-info-text h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin: 0 0 5px 0;
+        }
+
+        .product-info-text p {
+            font-size: 14px;
+            color: #666;
+            margin: 0;
+        }
+
+        .review-form {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .form-label .required {
+            color: #dc3545;
+            margin-left: 3px;
+        }
+
+        /* Star Rating */
+        .star-rating {
+            display: flex;
+            gap: 8px;
+            font-size: 32px;
+        }
+
+        .star-rating input[type="radio"] {
+            display: none;
+        }
+
+        .star-rating label {
+            cursor: pointer;
+            color: #ddd;
+            transition: all 0.2s;
+        }
+
+        .star-rating label:hover,
+        .star-rating label:hover ~ label,
+        .star-rating input[type="radio"]:checked ~ label {
+            color: #ffc107;
+        }
+
+        .star-rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+        }
+
+        .star-rating input[type="radio"]:checked ~ label,
+        .star-rating label:hover,
+        .star-rating label:hover ~ label {
+            color: #ffc107;
+        }
+
+        /* Textarea */
+        .form-textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+            resize: vertical;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: #FF6B35;
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 13px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        /* Buttons */
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            padding-top: 10px;
+        }
+
+        .btn-submit {
+            flex: 1;
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #FF6B35 0%, #FF5722 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255,107,53,0.3);
+        }
+
+        .btn-cancel {
+            padding: 14px 30px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-cancel:hover {
+            background: #5a6268;
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Helper Text */
+        .helper-text {
+            font-size: 14px;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .text-danger {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        /* Responsive */
+        @@media (max-width: 576px) {
+            .review-page {
+                margin: 20px auto;
+            }
+
+            .review-header {
+                padding: 20px;
+            }
+
+            .review-header h1 {
+                font-size: 24px;
+            }
+
+            .product-info {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .product-info img {
+                margin: 0 0 15px 0;
+            }
+
+            .review-form {
+                padding: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn-cancel {
+                order: 2;
+            }
+        }
+    </style>
+}
+
+<div class="review-page">
+    <div class="review-card">
+        <!-- Header -->
+        <div class="review-header">
+            <h1>✍️ Viết đánh giá</h1>
+            <p>Chia sẻ trải nghiệm của bạn về sản phẩm này</p>
+        </div>
+
+        <!-- Product Info -->
+        @if (product != null)
+        {
+            <div class="product-info">
+                <img src="@(!string.IsNullOrEmpty(product.HinhAnhChinh) ? product.HinhAnhChinh : "/images/no-image.jpg")"
+                     alt="@product.TenNhacCu" />
+                <div class="product-info-text">
+                    <h3>@product.TenNhacCu</h3>
+                    <p>
+                        @if (!string.IsNullOrEmpty(product.ThuongHieu))
+                        {
+                            <span>@product.ThuongHieu</span>
+                            <span> • </span>
+                        }
+                        <span>@product.MaDanhMucNavigation?.TenDanhMuc</span>
+                    </p>
+                </div>
+            </div>
+        }
+
+        <!-- Form -->
+        <form asp-area="Customer" asp-controller="Reviews" asp-action="Create" method="post" class="review-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="productId" value="@product?.MaNhacCu" />
+
+            <!-- Rating -->
+            <div class="form-group">
+                <label class="form-label">
+                    Đánh giá của bạn <span class="required">*</span>
+                </label>
+                <div class="star-rating">
+                    <input type="radio" id="star5" name="rating" value="5" required />
+                    <label for="star5" title="5 sao - Xuất sắc">⭐</label>
+
+                    <input type="radio" id="star4" name="rating" value="4" />
+                    <label for="star4" title="4 sao - Rất tốt">⭐</label>
+
+                    <input type="radio" id="star3" name="rating" value="3" />
+                    <label for="star3" title="3 sao - Tốt">⭐</label>
+
+                    <input type="radio" id="star2" name="rating" value="2" />
+                    <label for="star2" title="2 sao - Tạm được">⭐</label>
+
+                    <input type="radio" id="star1" name="rating" value="1" />
+                    <label for="star1" title="1 sao - Không tốt">⭐</label>
+                </div>
+                <div class="helper-text">Click vào sao để chọn mức đánh giá</div>
+            </div>
+
+            <!-- Comment -->
+            <div class="form-group">
+                <label class="form-label" for="content">
+                    Nhận xét của bạn (tùy chọn)
+                </label>
+                <textarea name="content"
+                          id="content"
+                          class="form-textarea"
+                          placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm này... (tối đa 1000 ký tự)"
+                          maxlength="1000"
+                          oninput="updateCharCount(this)"></textarea>
+                <div class="char-count" id="charCount">0 / 1000 ký tự</div>
+            </div>
+
+            <!-- Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-paper-plane"></i> Gửi đánh giá
+                </button>
+                <a asp-area="Customer" asp-controller="Products" asp-action="Details" asp-route-id="@product?.MaNhacCu"
+                   class="btn-cancel">
+                    <i class="fas fa-times"></i> Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Character counter
+        function updateCharCount(textarea) {
+            const count = textarea.value.length;
+            document.getElementById('charCount').textContent = count + ' / 1000 ký tự';
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const textarea = document.getElementById('content');
+            if (textarea && textarea.value) {
+                updateCharCount(textarea);
+            }
+        });
+    </script>
+}

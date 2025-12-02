@@ -179,6 +179,217 @@
     margin: 16px 20px;
 }
 
+/* Submenu Styles */
+.nav-dropdown .submenu-arrow {
+    margin-left: auto;
+    font-size: 12px;
+    transition: transform 0.3s ease;
+}
+
+.nav-dropdown .nav-link[aria-expanded="true"] .submenu-arrow {
+    transform: rotate(180deg);
+}
+
+.submenu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.submenu-item {
+    padding: 0;
+}
+
+.submenu-header {
+    display: block;
+    padding: 8px 20px 8px 50px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.submenu-link {
+    display: block;
+    width: 100%;
+    padding: 10px 20px 10px 60px;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    background: transparent;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.submenu-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    padding-left: 65px;
+}
+
+.submenu-link.active {
+    background: rgba(37, 99, 235, 0.3);
+    color: white;
+    font-weight: 600;
+}
+
+.submenu-link i {
+    font-size: 8px;
+    margin-right: 8px;
+}
+
+.language-form {
+    margin: 0;
+    padding: 0;
+}
+
+/* ================================================
+   NOTIFICATIONS DROPDOWN STYLES
+   ================================================ */
+
+.notifications-dropdown-menu {
+    width: 380px;
+    max-height: 500px;
+    overflow: hidden;
+    padding: 0;
+    border: none;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.notifications-dropdown {
+    display: flex;
+    flex-direction: column;
+}
+
+.notifications-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: linear-gradient(135deg, var(--admin-primary), var(--admin-primary-dark));
+    color: white;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.notifications-header h6 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.notifications-body {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border-color);
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+}
+
+.notification-item:hover {
+    background: var(--bg-secondary);
+}
+
+.notification-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.notification-icon.bg-warning {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--admin-warning);
+}
+
+.notification-icon.bg-danger {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--admin-danger);
+}
+
+.notification-icon.bg-info {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--admin-info);
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-title {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 4px;
+    color: var(--text-primary);
+}
+
+.notification-message {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.notification-time {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.notification-time i {
+    font-size: 11px;
+    margin-right: 4px;
+}
+
+.notification-empty {
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.notifications-footer {
+    padding: 12px 20px;
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+}
+
+.btn-view-all {
+    color: var(--admin-primary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-view-all:hover {
+    color: var(--admin-primary-dark);
+}
+
+.badge-notification {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--admin-danger);
+    color: white;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-weight: 600;
+    min-width: 18px;
+    text-align: center;
+}
+
 /* Sidebar Footer */
 .sidebar-footer {
     padding: 20px;
@@ -2260,6 +2471,18 @@
 .btn-action-confirm:hover {
     background: var(--admin-success);
     color: white;
+}
+
+/* PDF Button Special */
+.btn-action-pdf {
+    background: rgba(239, 68, 68, 0.1);
+    color: #dc2626;
+}
+
+.btn-action-pdf:hover {
+    background: #dc2626;
+    color: white;
+    transform: translateY(-2px) scale(1.05);
 }
 
 /* Order Timeline */
