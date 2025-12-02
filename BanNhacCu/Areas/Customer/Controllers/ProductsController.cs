@@ -1,6 +1,7 @@
 using BanNhacCu.Data;
 using BanNhacCu.Models;
 using BanNhacCu.ViewModels;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,10 +11,14 @@ namespace BanNhacCu.Areas.Customer.Controllers;
 public class ProductsController : Controller
 {
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public ProductsController(ApplicationDbContext context)
+        public ProductsController(
+            ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
         // GET: Product
@@ -141,8 +146,20 @@ public class ProductsController : Controller
                 .Take(4)
                 .ToListAsync();
 
+            // Lấy thông tin user hiện tại (nếu đã đăng nhập)
+            int? currentUserId = null;
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                var applicationUser = await _userManager.GetUserAsync(User);
+                if (applicationUser?.MaNguoiDung.HasValue == true)
+                {
+                    currentUserId = applicationUser.MaNguoiDung.Value;
+                }
+            }
+
             ViewBag.Reviews = reviews;
             ViewBag.RelatedProducts = relatedProducts;
+            ViewBag.CurrentUserId = currentUserId;
 
             return View(product);
         }

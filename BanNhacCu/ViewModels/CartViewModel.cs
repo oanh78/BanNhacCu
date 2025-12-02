@@ -56,4 +56,14 @@ namespace BanNhacCu.ViewModels
         public decimal CartTotal { get; set; }
         public object? Data { get; set; }
     }
+
+    // DTO cho checkout (đặt hàng)
+    public class CheckoutRequest
+    {
+        public List<int> SelectedItemIds { get; set; } = new(); // IDs của items được chọn
+        public string TenNguoiNhan { get; set; } = string.Empty;
+        public string SoDienThoaiNhan { get; set; } = string.Empty;
+        public string DiaChiGiaoHang { get; set; } = string.Empty;
+        public string? GhiChu { get; set; }
+    }
 }

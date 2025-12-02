@@ -1211,4 +1211,298 @@ Areas/
 - [ ] Search optimization
 - [ ] Bulk operations
 
-**Last Updated**: 2025-12-01 (11:45 GMT+7)
+**Last Updated**: 2025-12-02 (17:30 GMT+7)
+
+---
+
+### 2025-12-02: PDF Invoice, Profile, Notifications, About Page
+
+**Tổng quan**: Thêm tính năng in hóa đơn PDF, trang Profile, hệ thống thông báo, và trang Về chúng tôi.
+
+#### 1. PDF Invoice Export với QuestPDF
+
+**Package installed**: QuestPDF 2025.7.4
+
+**Files tạo mới**:
+- `Services/InvoiceService.cs` (315 dòng) - Service generate PDF hóa đơn
+- `Controllers/LanguageController.cs` (40 dòng) - Chuyển đổi ngôn ngữ (chưa hoàn thiện)
+
+**Files modified**:
+- `Program.cs` - Đăng ký InvoiceService, ConfigureApplicationCookie (LoginPath)
+- `Areas/Admin/Controllers/OrdersController.cs` - Thêm action ExportInvoice
+- `Areas/Admin/Views/Orders/Index.cshtml` - Thêm button PDF
+- `wwwroot/css/admin.css` - CSS cho button PDF
+
+**Tính năng PDF Invoice**:
+- ✅ Header: Logo "Orilune Melody", thông tin cửa hàng
+- ✅ Thông tin đơn hàng: Mã ĐH, Ngày đặt, Trạng thái
+- ✅ Thông tin khách hàng: Họ tên, Email, SĐT, Địa chỉ
+- ✅ Bảng sản phẩm: STT, Tên SP, Đơn giá, SL, Thành tiền
+- ✅ Tổng tiền breakdown: Tạm tính, Phí VC, Tổng TT
+- ✅ Ghi chú (nếu có) với background vàng
+- ✅ Footer: Lời cảm ơn, thông tin liên hệ
+- ✅ A4 size, hỗ trợ tiếng Việt
+- ✅ Button PDF màu đỏ trong cột "Thao tác" (Orders/Index)
+- ✅ Filename: `HoaDon_{MaDonHangCode}_{timestamp}.pdf`
+
+**Issues fixed**:
+- Fix QuestPDF DocumentComposeException (container chỉ chứa 1 child)
+- Fix static constructor cho license
+- Fix null checking
+
+---
+
+#### 2. Profile Page (Tài khoản)
+
+**Files tạo mới**:
+- `ViewModels/ProfileViewModel.cs` (55 dòng) - ViewModel cho profile
+- `Views/Account/Profile.cshtml` (152 dòng) - Trang profile
+
+**Files modified**:
+- `Controllers/AccountController.cs` (+165 dòng) - Thêm Profile GET/POST actions
+  - Inject ApplicationDbContext, IPasswordHasher<NguoiDung>
+  - Profile GET: Load thông tin user
+  - Profile POST: Update thông tin + đổi mật khẩu
+  - Sync cả 2 tables: NguoiDung + AspNetUsers
+- `Areas/Customer/Views/Shared/_LoginPartial.cshtml` - Link "Thông tin cá nhân" → Profile
+
+**Tính năng Profile**:
+- ✅ View thông tin: Tên đăng nhập, Vai trò, Ngày tạo (read-only)
+- ✅ Edit thông tin: Họ tên, Email, SĐT, Địa chỉ
+- ✅ Đổi mật khẩu (optional): Mật khẩu hiện tại + Mật khẩu mới + Xác nhận
+- ✅ Email validation: Không trùng với user khác
+- ✅ Password verification: Verify mật khẩu cũ trước khi đổi
+- ✅ Auto refresh session sau khi update
+
+**Issues**:
+- ⚠️ Form routing: Cần explicit `asp-area=""` để tránh 404 khi ở Admin area
+- ✅ Fixed: Thêm `[Route("Account/Profile")]` attribute
+- ⚠️ Chưa test kỹ - có thể còn vấn đề với routing
+
+---
+
+#### 3. Multi-Language System (Chưa hoàn thành)
+
+**Files tạo mới**:
+- `Helpers/AdminResources.cs` (133 dòng) - Dictionary-based translations
+- `Middleware/CultureMiddleware.cs` (47 dòng) - Read culture from Session
+
+**Files modified**:
+- `Program.cs` - AddLocalization, Configure RequestLocalizationOptions
+- `Areas/Admin/Views/Shared/_LayoutAdmin.cshtml`:
+  - Thêm using AdminResources
+  - Translate sidebar menu items
+  - Thêm menu "Cài đặt" với submenu "Ngôn ngữ"
+  - Submenu: Tiếng Việt, English
+- `wwwroot/css/admin.css` - CSS cho submenu (+68 dòng)
+
+**Tính năng**:
+- ✅ Supported cultures: vi-VN (default), en-US
+- ✅ AdminResources.Get(key) - Lấy text translated
+- ✅ LanguageController.Change() - Switch language
+- ✅ CultureMiddleware - Read culture từ Session
+- ✅ Sidebar menu translated
+- ✅ Submenu "Cài đặt" với collapse animation
+
+**Issues**:
+- ⚠️ **CHƯA HOẠT ĐỘNG** - Khi click English không đổi ngôn ngữ
+- Debug logging đã thêm nhưng chưa test kỹ
+- Có thể vấn đề về Session hoặc middleware ordering
+- **TẠM BỎ QUA** - Sẽ fix sau
+
+---
+
+#### 4. Notifications System (Chuông thông báo)
+
+**Files tạo mới**:
+- `ViewComponents/NotificationsViewComponent.cs` (100 dòng) - Query notifications realtime
+- `Areas/Admin/Views/Shared/Components/Notifications/Default.cshtml` (55 dòng) - View
+- `Areas/Admin/Controllers/NotificationsController.cs` (113 dòng) - Controller (không dùng)
+
+**Files modified**:
+- `Areas/Admin/Views/Shared/_LayoutAdmin.cshtml` - Chuông với dropdown
+- `wwwroot/css/admin.css` - Notification dropdown CSS (+119 dòng)
+
+**Tính năng**:
+- ✅ Query 3 loại notifications realtime:
+  - 🛒 Đơn hàng mới (Chờ xác nhận) - Top 5
+  - ⚠️ Sản phẩm sắp hết (SoLuongTon < 10) - Top 5
+  - ⭐ Đánh giá mới (7 ngày gần nhất) - Top 5
+- ✅ Badge count động (số đỏ ở chuông)
+- ✅ Dropdown 380px với scroll
+- ✅ Time ago: "X phút/giờ/ngày trước"
+- ✅ Color-coded icons (Warning/Danger/Info)
+- ✅ Click notification → Link to details
+- ✅ Empty state: "Không có thông báo mới"
+- ✅ Footer: "Xem tất cả" link
+
+**Design**:
+- Gradient blue header
+- Notification items với hover effect
+- Icon tròn màu sắc
+- Max 15 notifications, sort by time DESC
+
+---
+
+#### 5. About Page (Về chúng tôi)
+
+**Files tạo mới**:
+- `Areas/Customer/Views/Home/About.cshtml` (213 dòng) - Trang About
+- `wwwroot/css/about.css` (347 dòng) - Styles cho About page
+
+**Files modified**:
+- `Areas/Customer/Controllers/HomeController.cs` - Thêm action About()
+- `Areas/Customer/Views/Shared/_Layout.cshtml`:
+  - Thêm menu "Về chúng tôi"
+  - Thêm `@RenderSection("Styles")` ở <head>
+
+**Sections trong About page**:
+1. **Hero Section**:
+   - Title: "Về Orilune Melody"
+   - Subtitle: "Nơi âm nhạc kết nối đam mê"
+   - Mô tả: 10 năm kinh nghiệm
+   - Image: `/images/banners/anh12.png`
+
+2. **Mission & Vision**:
+   - 2 cards với gradient orange icons
+   - Sứ mệnh & Tầm nhìn
+   - Hover: Lift + border highlight
+
+3. **Why Choose Us** (4 features):
+   - ✅ Chính hãng 100%
+   - 🚚 Giao hàng nhanh (free > 500k)
+   - 🎧 Hỗ trợ 24/7
+   - 🔄 Đổi trả 30 ngày
+
+4. **Team Section**:
+   - **Chỉ 1 người: Orilune**
+   - CEO & Founder
+   - Bio: Người sáng lập, đam mê âm nhạc
+   - Image: `/images/banners/anh1.png`
+   - Social: Facebook, Instagram, LinkedIn
+
+5. **Contact Section** (Dark gradient background):
+   - 📍 Địa chỉ: **18 Ung Văn Khiêm, Đông Xuyên, Long Xuyên, An Giang**
+   - 📞 Hotline: 0123 456 789
+   - ✉️ Email: contact@orilunemelody.com
+   - 🕐 Giờ mở cửa: T2-T6: 8:00-20:00, T7-CN: 9:00-21:00
+
+6. **Map Section**:
+   - Google Maps embed
+   - Địa chỉ: **Trường Đại học An Giang**
+   - Interactive, fullscreen support
+
+**Design principles**:
+- Chuyên nghiệp, tin cậy
+- Orange gradient accents (#FF6B35 → #FF5722)
+- Card-based layout với hover effects
+- Responsive mobile-friendly
+- Sections padding 80px
+
+---
+
+#### 6. Cart Authentication (Đã Revert)
+
+**Đã thử implement** nhưng gặp lỗi:
+- Thêm [Authorize] cho Cart actions
+- Sửa GetOrCreateCartAsync() dùng Identity User thay vì Session
+- Xóa logic tự động tạo guest user
+
+**Issues**:
+- ⚠️ Sau khi sửa, user đã đăng nhập vẫn không thêm được vào giỏ hàng
+- Nguyên nhân chưa rõ (có thể logic sai hoặc NguoiDung không link đúng với Identity)
+- **ĐÃ REVERT** về code cũ bằng `git restore`
+
+**Code hiện tại** (sau khi revert):
+- Cart hoạt động như cũ: Ai cũng thêm được (dùng guest user)
+- Giỏ hàng dùng Session UserId
+- Tự động tạo guest user nếu chưa đăng nhập
+
+**TODO - Cần fix lại**:
+- [ ] Debug tại sao Identity User không hoạt động
+- [ ] Implement đúng logic: Chỉ cho phép logged-in users thêm vào giỏ
+- [ ] Mỗi user có giỏ riêng biệt (dựa vào IdentityUserId)
+
+---
+
+#### 7. Tổng kết Session 2025-12-02
+
+**Thời gian**: ~4 giờ
+
+**Files tạo mới**: 12 files
+- InvoiceService, ProfileViewModel, LanguageController
+- NotificationsViewComponent, NotificationsController
+- CultureMiddleware, AdminResources helper
+- Profile.cshtml, About.cshtml, Notifications/Default.cshtml
+- about.css
+
+**Files modified**: 15+ files
+- OrdersController, AccountController, HomeController
+- _LayoutAdmin, _Layout, _LoginPartial
+- Program.cs, admin.css
+- Orders/Index, Reviews/Index, Reviews/Reports
+
+**Dòng code thêm**: ~2500+ dòng
+
+**Build status**: ✅ Success (0 errors, 6 warnings cũ)
+
+**Tính năng hoàn thành**:
+- ✅ PDF Invoice Export (QuestPDF)
+- ✅ Profile Page (View + Update thông tin + Đổi mật khẩu)
+- ✅ Notifications System (Realtime query: Đơn hàng, Sản phẩm, Đánh giá)
+- ✅ About Page (5 sections: Hero, Mission, Features, Team, Contact, Map)
+- ✅ LoginPath config: Redirect đến /Account/Login thay vì Identity Pages
+
+**Tính năng chưa hoàn thành**:
+- ⚠️ Multi-language: Setup xong nhưng chưa hoạt động (cần debug)
+- ⚠️ Cart Authentication: Đã revert vì gặp lỗi
+
+**Tính năng đặc biệt**:
+- PDF hóa đơn chuyên nghiệp với QuestPDF
+- Notifications realtime query (không cần table mới)
+- About page design chuyên nghiệp
+- Team: Chỉ 1 người (Orilune)
+- Google Maps: Đại học An Giang
+
+---
+
+### TODO - Session tiếp theo
+
+#### 1. Fix Cart Authentication
+- [ ] Debug tại sao Identity User authentication không hoạt động
+- [ ] Implement đúng: Chỉ logged-in users mới thêm được vào giỏ
+- [ ] Mỗi user có giỏ riêng (không dùng guest user chung)
+- [ ] Popup "Yêu cầu đăng nhập" khi chưa login (đã có code trong cart.js)
+
+#### 2. Fix Multi-Language
+- [ ] Debug tại sao Session culture không được apply
+- [ ] Test LanguageController.Change()
+- [ ] Test CultureMiddleware
+- [ ] Ensure sidebar menu chuyển đổi ngôn ngữ đúng
+
+#### 3. Admin Users Management (Tiếp tục từ session cũ)
+- [x] UsersController.cs - Full CRUD
+- [ ] Users/Index.cshtml - UI cần hoàn thiện
+- [ ] Users/Details.cshtml - Chi tiết user
+- [ ] Users/Edit.cshtml - Sửa user
+- [ ] Users/Create.cshtml - Tạo user mới
+
+#### 4. Admin Inventory & Reviews
+- [ ] Inventory/Index.cshtml - Lịch sử kho
+- [ ] Reviews/Index.cshtml - Quản lý đánh giá
+
+#### 5. Customer Features
+- [x] Profile page - ✅ Hoàn thành
+- [ ] Order history page cho customer
+- [ ] Order tracking
+- [ ] Wishlist (danh sách yêu thích)
+
+#### 6. Advanced Features
+- [ ] Charts trong Reports (Chart.js)
+- [ ] Export reports (Excel/PDF)
+- [ ] Real-time notifications với SignalR
+- [ ] Email notifications (order confirmation, shipping)
+- [ ] Product reviews cho Customer area
+- [ ] Rating & review system
+
+**Last Updated**: 2025-12-02 (17:30 GMT+7)

@@ -118,6 +118,12 @@
     border-bottom: 2px solid var(--light-bg);
 }
 
+.cart-items-header .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .cart-items-header h2 {
     font-size: 1.8rem;
     font-weight: 800;
@@ -158,14 +164,28 @@
 
 .cart-item {
     display: grid;
-    grid-template-columns: 100px 1fr 120px 120px 120px 40px;
+    grid-template-columns: 40px 100px 1fr 120px 120px 120px 40px;
     gap: 20px;
     padding: 20px;
-    background: var(--light-bg);
+    background: white;
     border-radius: 16px;
     align-items: center;
     position: relative;
     transition: all 0.3s;
+}
+
+/* Cart Item Checkbox */
+.cart-item-checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cart-checkbox {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: var(--anime-purple);
 }
 
 .cart-item:hover {

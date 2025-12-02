@@ -1,4 +1,5 @@
 using BanNhacCu.Data;
+using BanNhacCu.Middleware;
 using BanNhacCu.Models;
 using BanNhacCu.Services;
 using Microsoft.AspNetCore.Identity;
@@ -23,6 +24,14 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => {
     .AddRoles<IdentityRole>() // QUAN TRỌNG: Enable Role Management
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
+// Cấu hình redirect đến custom login page
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login"; // Custom login path
+    options.LogoutPath = "/Account/Logout";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+});
+
 // Add Session support
 builder.Services.AddSession(options =>
 {
@@ -37,7 +46,23 @@ builder.Services.AddScoped<UserRegistrationService>();
 // Add PasswordHasher for NguoiDung model
 builder.Services.AddScoped<IPasswordHasher<NguoiDung>, PasswordHasher<NguoiDung>>();
 
-builder.Services.AddControllersWithViews();
+// Add InvoiceService for PDF generation
+builder.Services.AddScoped<InvoiceService>();
+
+// Add Localization support
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+builder.Services.AddControllersWithViews()
+    .AddViewLocalization()
+    .AddDataAnnotationsLocalization();
+
+// Configure supported cultures
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    var supportedCultures = new[] { "vi-VN", "en-US" };
+    options.SetDefaultCulture("vi-VN")
+        .AddSupportedCultures(supportedCultures)
+        .AddSupportedUICultures(supportedCultures);
+});
 
 var app = builder.Build();
 
@@ -75,8 +100,14 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-// Enable Session (phải đặt trước UseAuthorization)
+// Enable Session (phải đặt TRƯỚC CultureMiddleware)
 app.UseSession();
+
+// Enable Culture from Session (phải đặt SAU UseSession)
+app.UseCultureMiddleware();
+
+// Enable Localization
+app.UseRequestLocalization();
 
 app.UseAuthorization();
 

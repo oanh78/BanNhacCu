@@ -2,21 +2,28 @@ using BanNhacCu.Data;
 using BanNhacCu.Models;
 using BanNhacCu.ViewModels;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace BanNhacCu.Areas.Customer.Controllers;
 
 [Area("Customer")]
+[Authorize] // YÊU CẦU ĐĂNG NHẬP CHO TẤT CẢ ACTIONS
 public class CartController : Controller
 {
         private readonly ApplicationDbContext _context;
         private readonly ILogger<CartController> _logger;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public CartController(ApplicationDbContext context, ILogger<CartController> logger)
+        public CartController(
+            ApplicationDbContext context,
+            ILogger<CartController> logger,
+            UserManager<ApplicationUser> userManager)
         {
             _context = context;
             _logger = logger;
+            _userManager = userManager;
         }
 
         // GET: Cart/Index - Hiển thị giỏ hàng
@@ -25,10 +32,13 @@ public class CartController : Controller
             var cart = await GetOrCreateCartAsync();
             if (cart == null)
             {
-                // User chưa đăng nhập, redirect về login
-                TempData["Message"] = "Vui lòng đăng nhập để xem giỏ hàng";
-                return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("Index", "Cart") });
+                // User không có NguoiDung record (edge case)
+                TempData["ErrorMessage"] = "Không tìm thấy thông tin người dùng. Vui lòng liên hệ admin.";
+                return RedirectToAction("Index", "Home", new { area = "Customer" });
             }
+
+            // AUTO-MIGRATE: Chuyển tất cả items cũ sang cart mới
+            await MigrateOldCartItemsAsync(cart);
 
             var viewModel = await BuildCartViewModelAsync(cart.MaGioHang);
             return View(viewModel);
@@ -139,8 +149,21 @@ public class CartController : Controller
         {
             try
             {
+                // Lấy giỏ hàng của user hiện tại
+                var currentCart = await GetOrCreateCartAsync();
+                if (currentCart == null)
+                {
+                    return Json(new CartResponse
+                    {
+                        Success = false,
+                        Message = "Không tìm thấy giỏ hàng"
+                    });
+                }
+
+                // Tìm item (không verify ownership để tương thích data cũ)
                 var cartItem = await _context.ChiTietGioHangs
                     .Include(c => c.MaNhacCuNavigation)
+                    .Include(c => c.MaGioHangNavigation)
                     .FirstOrDefaultAsync(c => c.MaChiTietGioHang == request.MaChiTietGioHang);
 
                 if (cartItem == null)
@@ -150,6 +173,13 @@ public class CartController : Controller
                         Success = false,
                         Message = "Không tìm thấy sản phẩm trong giỏ hàng"
                     });
+                }
+
+                // Auto-migrate: Nếu item thuộc cart cũ, chuyển sang cart mới
+                if (cartItem.MaGioHang != currentCart.MaGioHang)
+                {
+                    _logger.LogInformation($"🔄 Migrating item {request.MaChiTietGioHang} from cart {cartItem.MaGioHang} to cart {currentCart.MaGioHang}");
+                    cartItem.MaGioHang = currentCart.MaGioHang;
                 }
 
                 // Kiểm tra số lượng
@@ -207,17 +237,38 @@ public class CartController : Controller
         {
             try
             {
+                // Lấy giỏ hàng của user hiện tại
+                var currentCart = await GetOrCreateCartAsync();
+                if (currentCart == null)
+                {
+                    return Json(new CartResponse
+                    {
+                        Success = false,
+                        Message = "Không tìm thấy giỏ hàng"
+                    });
+                }
+
+                // Tìm item (tìm theo ID, không verify ownership để tương thích data cũ)
                 var cartItem = await _context.ChiTietGioHangs
                     .Include(c => c.MaGioHangNavigation)
                     .FirstOrDefaultAsync(c => c.MaChiTietGioHang == id);
 
                 if (cartItem == null)
                 {
+                    _logger.LogWarning($"❌ Item {id} not found");
                     return Json(new CartResponse
                     {
                         Success = false,
                         Message = "Không tìm thấy sản phẩm trong giỏ hàng"
                     });
+                }
+
+                // Auto-migrate: Nếu item thuộc cart cũ, chuyển sang cart mới
+                if (cartItem.MaGioHang != currentCart.MaGioHang)
+                {
+                    _logger.LogInformation($"🔄 Migrating item {id} from cart {cartItem.MaGioHang} to cart {currentCart.MaGioHang}");
+                    cartItem.MaGioHang = currentCart.MaGioHang;
+                    await _context.SaveChangesAsync();
                 }
 
                 var maGioHang = cartItem.MaGioHang;
@@ -314,60 +365,267 @@ public class CartController : Controller
             return Json(new { count });
         }
 
-        #region Helper Methods
-
-        // Lấy hoặc tạo giỏ hàng cho user hiện tại
-        private async Task<GioHang?> GetOrCreateCartAsync()
+        // POST: Cart/PlaceOrder - Đặt hàng
+        [HttpPost]
+        public async Task<IActionResult> PlaceOrder([FromBody] CheckoutRequest request)
         {
-            // Lấy userId từ session hoặc claims
-            // Tạm thời dùng session để demo (sau này sẽ dùng Identity)
-            var userId = HttpContext.Session.GetInt32("UserId");
-
-            // Nếu chưa có UserId trong session, tạo một demo user (guest)
-            if (!userId.HasValue)
+            try
             {
-                // Kiểm tra xem có user demo trong database chưa
-                var demoUser = await _context.NguoiDungs
-                    .FirstOrDefaultAsync(u => u.TenDangNhap == "guest");
-
-                if (demoUser == null)
+                // Lấy giỏ hàng hiện tại
+                var cart = await GetOrCreateCartAsync();
+                if (cart == null)
                 {
-                    // Tạo demo user với đầy đủ thông tin bắt buộc
-                    demoUser = new NguoiDung
+                    return Json(new CartResponse
                     {
-                        TenDangNhap = "guest",
-                        HoTen = "Khách hàng",
-                        Email = "guest@demo.com",
-                        SoDienThoai = "0000000000",
-                        MatKhau = "guest123", // Password đơn giản cho demo
-                        VaiTro = "Customer",
-                        TrangThai = true,
-                        NgayTao = DateTime.Now
-                    };
-                    _context.NguoiDungs.Add(demoUser);
-                    await _context.SaveChangesAsync();
+                        Success = false,
+                        Message = "Không tìm thấy giỏ hàng"
+                    });
                 }
 
-                // Lưu userId vào session
-                HttpContext.Session.SetInt32("UserId", demoUser.MaNguoiDung);
-                userId = demoUser.MaNguoiDung;
+                // Validation
+                if (request.SelectedItemIds == null || !request.SelectedItemIds.Any())
+                {
+                    return Json(new CartResponse
+                    {
+                        Success = false,
+                        Message = "Vui lòng chọn ít nhất 1 sản phẩm để đặt hàng"
+                    });
+                }
+
+                // Lấy thông tin user
+                var applicationUser = await _userManager.GetUserAsync(User);
+                if (applicationUser == null || !applicationUser.MaNguoiDung.HasValue)
+                {
+                    return Json(new CartResponse
+                    {
+                        Success = false,
+                        Message = "Không tìm thấy thông tin người dùng"
+                    });
+                }
+
+                var maNguoiDung = applicationUser.MaNguoiDung.Value;
+
+                // Lấy các items được chọn
+                var selectedItems = await _context.ChiTietGioHangs
+                    .Include(c => c.MaNhacCuNavigation)
+                    .Where(c => request.SelectedItemIds.Contains(c.MaChiTietGioHang))
+                    .ToListAsync();
+
+                if (!selectedItems.Any())
+                {
+                    return Json(new CartResponse
+                    {
+                        Success = false,
+                        Message = "Không tìm thấy sản phẩm được chọn"
+                    });
+                }
+
+                // Kiểm tra tồn kho
+                foreach (var item in selectedItems)
+                {
+                    if (item.MaNhacCuNavigation.SoLuongTon < item.SoLuong)
+                    {
+                        return Json(new CartResponse
+                        {
+                            Success = false,
+                            Message = $"Sản phẩm '{item.MaNhacCuNavigation.TenNhacCu}' chỉ còn {item.MaNhacCuNavigation.SoLuongTon} trong kho"
+                        });
+                    }
+                }
+
+                // Tính tổng tiền
+                var tongTien = selectedItems.Sum(i => i.SoLuong * i.GiaTaiThoiDiem);
+                var phiVanChuyen = 30000m;
+                var tongThanhToan = tongTien + phiVanChuyen;
+
+                // Generate mã đơn hàng unique
+                var maDonHangCode = $"DH{DateTime.Now:yyyyMMddHHmmss}";
+
+                // Tạo đơn hàng
+                var donHang = new DonHang
+                {
+                    MaNguoiDung = maNguoiDung,
+                    MaDonHangCode = maDonHangCode,
+                    TongTien = tongTien,
+                    PhiVanChuyen = phiVanChuyen,
+                    TongThanhToan = tongThanhToan,
+                    TenNguoiNhan = request.TenNguoiNhan,
+                    SoDienThoaiNhan = request.SoDienThoaiNhan,
+                    DiaChiGiaoHang = request.DiaChiGiaoHang,
+                    PhuongThucThanhToan = "Tiền mặt",
+                    TrangThaiThanhToan = "ChuaThanhToan",
+                    TrangThaiDonHang = "ChoXacNhan",
+                    GhiChu = request.GhiChu,
+                    NgayDat = DateTime.Now
+                };
+
+                _context.DonHangs.Add(donHang);
+                await _context.SaveChangesAsync();
+
+                // Tạo chi tiết đơn hàng
+                foreach (var item in selectedItems)
+                {
+                    var chiTiet = new ChiTietDonHang
+                    {
+                        MaDonHang = donHang.MaDonHang,
+                        MaNhacCu = item.MaNhacCu,
+                        TenNhacCu = item.MaNhacCuNavigation.TenNhacCu,
+                        SoLuong = item.SoLuong,
+                        DonGia = item.GiaTaiThoiDiem,
+                        ThanhTien = item.SoLuong * item.GiaTaiThoiDiem
+                    };
+                    _context.ChiTietDonHangs.Add(chiTiet);
+
+                    // Giảm số lượng tồn kho
+                    item.MaNhacCuNavigation.SoLuongTon -= item.SoLuong;
+                }
+
+                // Xóa items đã đặt khỏi giỏ hàng
+                _context.ChiTietGioHangs.RemoveRange(selectedItems);
+
+                // Cập nhật giỏ hàng
+                cart.NgayCapNhat = DateTime.Now;
+
+                await _context.SaveChangesAsync();
+
+                _logger.LogInformation($"✅ Đơn hàng {maDonHangCode} đã được tạo thành công cho user {applicationUser.Email}");
+
+                return Json(new CartResponse
+                {
+                    Success = true,
+                    Message = $"Đặt hàng thành công! Mã đơn hàng: {maDonHangCode}"
+                });
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error placing order");
+                return Json(new CartResponse
+                {
+                    Success = false,
+                    Message = "Có lỗi xảy ra khi đặt hàng. Vui lòng thử lại."
+                });
+            }
+        }
+
+        #region Helper Methods
+
+        // Migrate items cũ từ guest cart hoặc cart cũ sang cart mới của user
+        private async Task MigrateOldCartItemsAsync(GioHang currentCart)
+        {
+            // Lấy ApplicationUser
+            var applicationUser = await _userManager.GetUserAsync(User);
+            if (applicationUser == null) return;
+
+            // Tìm NguoiDung
+            var nguoiDung = await _context.NguoiDungs
+                .FirstOrDefaultAsync(n => n.MaNguoiDung == currentCart.MaNguoiDung);
+            if (nguoiDung == null) return;
+
+            // Tìm guest user
+            var guestUser = await _context.NguoiDungs
+                .FirstOrDefaultAsync(u => u.TenDangNhap == "guest");
+            if (guestUser == null) return;
+
+            // Tìm giỏ hàng cũ của guest user
+            var oldCarts = await _context.GioHangs
+                .Where(g => g.MaNguoiDung == guestUser.MaNguoiDung)
+                .ToListAsync();
+
+            foreach (var oldCart in oldCarts)
+            {
+                // Lấy tất cả items từ cart cũ
+                var oldItems = await _context.ChiTietGioHangs
+                    .Where(c => c.MaGioHang == oldCart.MaGioHang)
+                    .ToListAsync();
+
+                if (oldItems.Any())
+                {
+                    _logger.LogInformation($"🔄 Migrating {oldItems.Count} items from old cart {oldCart.MaGioHang} to new cart {currentCart.MaGioHang}");
+
+                    // Chuyển tất cả items sang cart mới
+                    foreach (var item in oldItems)
+                    {
+                        item.MaGioHang = currentCart.MaGioHang;
+                    }
+
+                    await _context.SaveChangesAsync();
+                    _logger.LogInformation($"✅ Migrated {oldItems.Count} items successfully");
+                }
+            }
+        }
+
+        // Lấy hoặc tạo giỏ hàng cho user đã đăng nhập
+        private async Task<GioHang?> GetOrCreateCartAsync()
+        {
+            // Lấy ApplicationUser từ Identity
+            var applicationUser = await _userManager.GetUserAsync(User);
+
+            _logger.LogInformation($"🔍 DEBUG GetOrCreateCartAsync - User.Identity.Name: {User.Identity?.Name}");
+            _logger.LogInformation($"🔍 DEBUG GetOrCreateCartAsync - User.Identity.IsAuthenticated: {User.Identity?.IsAuthenticated}");
+
+            if (applicationUser == null)
+            {
+                _logger.LogWarning("❌ User not authenticated - applicationUser is NULL");
+                return null;
+            }
+
+            _logger.LogInformation($"✅ ApplicationUser found: {applicationUser.Email}, Id: {applicationUser.Id}");
+
+            // Lấy MaNguoiDung từ ApplicationUser
+            var maNguoiDung = applicationUser.MaNguoiDung;
+
+            _logger.LogInformation($"🔍 DEBUG MaNguoiDung from ApplicationUser: {maNguoiDung}");
+
+            if (!maNguoiDung.HasValue)
+            {
+                _logger.LogError($"❌ CRITICAL: User {applicationUser.Email} (Id: {applicationUser.Id}) không có MaNguoiDung!");
+
+                // Thử tìm NguoiDung theo IdentityUserId
+                var nguoiDung = await _context.NguoiDungs
+                    .FirstOrDefaultAsync(n => n.IdentityUserId == applicationUser.Id);
+
+                if (nguoiDung != null)
+                {
+                    _logger.LogInformation($"✅ Tìm thấy NguoiDung qua IdentityUserId: {nguoiDung.MaNguoiDung}");
+                    maNguoiDung = nguoiDung.MaNguoiDung;
+
+                    // Update ApplicationUser.MaNguoiDung
+                    applicationUser.MaNguoiDung = nguoiDung.MaNguoiDung;
+                    await _userManager.UpdateAsync(applicationUser);
+                    _logger.LogInformation($"✅ Đã update ApplicationUser.MaNguoiDung = {nguoiDung.MaNguoiDung}");
+                }
+                else
+                {
+                    _logger.LogError($"❌ CRITICAL: Không tìm thấy NguoiDung cho user {applicationUser.Email}");
+                    return null;
+                }
+            }
+
+            _logger.LogInformation($"🔍 Tìm giỏ hàng cho MaNguoiDung: {maNguoiDung}");
 
             // Tìm giỏ hàng của user
             var cart = await _context.GioHangs
-                .FirstOrDefaultAsync(g => g.MaNguoiDung == userId.Value);
+                .FirstOrDefaultAsync(g => g.MaNguoiDung == maNguoiDung.Value);
 
             // Nếu chưa có, tạo mới
             if (cart == null)
             {
+                _logger.LogInformation($"⚠️ Giỏ hàng chưa tồn tại, đang tạo mới...");
+
                 cart = new GioHang
                 {
-                    MaNguoiDung = userId.Value,
+                    MaNguoiDung = maNguoiDung.Value,
                     NgayTao = DateTime.Now,
                     NgayCapNhat = DateTime.Now
                 };
                 _context.GioHangs.Add(cart);
                 await _context.SaveChangesAsync();
+
+                _logger.LogInformation($"✅ Đã tạo giỏ hàng mới - MaGioHang: {cart.MaGioHang}, MaNguoiDung: {maNguoiDung}");
+            }
+            else
+            {
+                _logger.LogInformation($"✅ Giỏ hàng đã tồn tại - MaGioHang: {cart.MaGioHang}");
             }
 
             return cart;

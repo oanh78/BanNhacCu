@@ -185,11 +185,19 @@
                     <div class="reviews-list">
                         @foreach (var review in reviews)
                         {
-                            <div class="review-item">
+                            var currentUserId = ViewBag.CurrentUserId as int?;
+                            var isOwner = currentUserId.HasValue && review.MaNguoiDung == currentUserId.Value;
+
+                            <div class="review-item @(isOwner ? "review-owner" : "")">
                                 <div class="review-header">
                                     <div class="review-author">
                                         <strong>@review.MaNguoiDungNavigation.HoTen</strong>
                                         <span class="review-stars">@GetStars(review.DiemDanhGia)</span>
+                                        <span class="verified-badge">✓ Đã mua hàng</span>
+                                        @if (isOwner)
+                                        {
+                                            <span class="owner-badge">Bạn</span>
+                                        }
                                     </div>
                                     <div class="review-date">
                                         @review.NgayTao.ToString("dd/MM/yyyy")
@@ -201,13 +209,40 @@
                                         @review.NoiDung
                                     </div>
                                 }
+                                @if (isOwner)
+                                {
+                                    <div class="review-actions">
+                                        <a asp-area="Customer"
+                                           asp-controller="Reviews"
+                                           asp-action="Edit"
+                                           asp-route-id="@review.MaDanhGia"
+                                           class="btn-review-edit">
+                                            <i class="fas fa-edit"></i> Chỉnh sửa
+                                        </a>
+                                        <form asp-area="Customer"
+                                              asp-controller="Reviews"
+                                              asp-action="Delete"
+                                              method="post"
+                                              style="display: inline;"
+                                              onsubmit="return confirm('Bạn có chắc muốn xóa đánh giá này?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@review.MaDanhGia" />
+                                            <button type="submit" class="btn-review-delete">
+                                                <i class="fas fa-trash"></i> Xóa
+                                            </button>
+                                        </form>
+                                    </div>
+                                }
                             </div>
                         }
                     </div>
                 }
                 else
                 {
-                    <p class="text-muted">Chưa có đánh giá nào cho sản phẩm này.</p>
+                    <p class="text-muted text-center" style="padding: 40px 0;">
+                        <i class="fas fa-comment-slash" style="font-size: 48px; opacity: 0.3; display: block; margin-bottom: 15px;"></i>
+                        Chưa có đánh giá nào cho sản phẩm này.
+                    </p>
                 }
             </div>
         </div>
@@ -221,7 +256,7 @@
                     @foreach (var product in relatedProducts)
                     {
                         <div class="product-card-small">
-                            <a asp-action="Details" asp-route-id="@product.MaNhacCu">
+                            <a asp-area="Customer" asp-controller="Products" asp-route-id="@product.MaNhacCu">
                                 <div class="product-image-small">
                                     @if (!string.IsNullOrEmpty(product.HinhAnhChinh))
                                     {

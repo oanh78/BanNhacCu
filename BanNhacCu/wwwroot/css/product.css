@@ -1082,3 +1082,120 @@ body {
         flex-direction: column;
     }
 }
+
+/* ==================== REVIEWS SYSTEM STYLES ==================== */
+
+/* Verified Purchase Badge */
+.verified-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 4px;
+    margin-left: 8px;
+}
+
+/* Owner Badge */
+.owner-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    background: linear-gradient(135deg, #FF6B35 0%, #FF5722 100%);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 12px;
+    margin-left: 8px;
+}
+
+/* Review Owner Highlight */
+.review-item.review-owner {
+    background: #fff8f5;
+    border-left: 4px solid #FF6B35;
+}
+
+/* Review Actions */
+.review-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #f0f0f0;
+}
+
+/* Edit Button */
+.btn-review-edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: #6c757d;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-review-edit:hover {
+    background: #5a6268;
+    transform: translateY(-1px);
+    color: white;
+    text-decoration: none;
+}
+
+.btn-review-edit i {
+    font-size: 13px;
+}
+
+/* Delete Button */
+.btn-review-delete {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: #dc3545;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-review-delete:hover {
+    background: #c82333;
+    transform: translateY(-1px);
+}
+
+.btn-review-delete i {
+    font-size: 13px;
+}
+
+/* Responsive cho review actions */
+@media (max-width: 576px) {
+    .review-actions {
+        flex-direction: column;
+    }
+
+    .btn-review-edit,
+    .btn-review-delete {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .verified-badge,
+    .owner-badge {
+        font-size: 11px;
+        padding: 2px 6px;
+    }
+}

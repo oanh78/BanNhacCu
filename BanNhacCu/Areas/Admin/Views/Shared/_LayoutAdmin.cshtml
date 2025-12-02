@@ -1,5 +1,10 @@
+@using BanNhacCu.Helpers
+@using System.Globalization
+@{
+    var currentCulture = CultureInfo.CurrentCulture.Name;
+}
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="@(currentCulture == "en-US" ? "en" : "vi")">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,7 +20,7 @@
         <div class="sidebar-header">
             <div class="sidebar-brand">
                 <i class="fas fa-guitar"></i>
-                <span class="brand-text">Admin Panel</span>
+                <span class="brand-text">Orilune Melody</span>
             </div>
             <button class="sidebar-toggle" id="sidebarToggle">
                 <i class="fas fa-bars"></i>
@@ -28,7 +33,7 @@
                 <li class="nav-item">
                     <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
                         <i class="fas fa-chart-line"></i>
-                        <span class="nav-text">Dashboard</span>
+                        <span class="nav-text">@AdminResources.Get("Dashboard")</span>
                     </a>
                 </li>
 
@@ -36,15 +41,15 @@
                 <li class="nav-item">
                     <a class="nav-link" asp-area="Admin" asp-controller="Products" asp-action="Index">
                         <i class="fas fa-box"></i>
-                        <span class="nav-text">Sản phẩm</span>
+                        <span class="nav-text">@AdminResources.Get("Products")</span>
                     </a>
                 </li>
 
                 <!-- Quản lý Danh mục -->
                 <li class="nav-item">
-                    <a class="nav-link" asp-area="Admin" asp-area="Admin" asp-controller="Categories" asp-action="Index">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Categories" asp-action="Index">
                         <i class="fas fa-tags"></i>
-                        <span class="nav-text">Danh mục</span>
+                        <span class="nav-text">@AdminResources.Get("Categories")</span>
                     </a>
                 </li>
 
@@ -52,15 +57,15 @@
                 <li class="nav-item">
                     <a class="nav-link" asp-area="Admin" asp-controller="Orders" asp-action="Index">
                         <i class="fas fa-shopping-cart"></i>
-                        <span class="nav-text">Đơn hàng</span>
+                        <span class="nav-text">@AdminResources.Get("Orders")</span>
                     </a>
                 </li>
 
                 <!-- Quản lý Người dùng -->
                 <li class="nav-item">
-                    <a class="nav-link" asp-area="Admin" asp-area="Admin" asp-controller="Users" asp-action="Index">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Users" asp-action="Index">
                         <i class="fas fa-users"></i>
-                        <span class="nav-text">Người dùng</span>
+                        <span class="nav-text">@AdminResources.Get("Users")</span>
                     </a>
                 </li>
 
@@ -68,7 +73,7 @@
                 <li class="nav-item">
                     <a class="nav-link" asp-area="Admin" asp-controller="Inventory" asp-action="Index">
                         <i class="fas fa-warehouse"></i>
-                        <span class="nav-text">Quản lý kho</span>
+                        <span class="nav-text">@AdminResources.Get("Inventory")</span>
                     </a>
                 </li>
 
@@ -76,7 +81,7 @@
                 <li class="nav-item">
                     <a class="nav-link" asp-area="Admin" asp-controller="Reviews" asp-action="Index">
                         <i class="fas fa-star"></i>
-                        <span class="nav-text">Đánh giá</span>
+                        <span class="nav-text">@AdminResources.Get("Reviews")</span>
                     </a>
                 </li>
 
@@ -84,18 +89,52 @@
                 <li class="nav-item">
                     <a class="nav-link" asp-area="Admin" asp-controller="Reviews" asp-action="Reports">
                         <i class="fas fa-chart-bar"></i>
-                        <span class="nav-text">Báo cáo</span>
+                        <span class="nav-text">@AdminResources.Get("Reports")</span>
                     </a>
                 </li>
 
                 <!-- Divider -->
                 <li class="nav-divider"></li>
 
+                <!-- Cài đặt với Submenu -->
+                <li class="nav-item nav-dropdown">
+                    <a class="nav-link" href="#settingsSubmenu" data-bs-toggle="collapse" aria-expanded="false">
+                        <i class="fas fa-cog"></i>
+                        <span class="nav-text">@AdminResources.Get("Settings")</span>
+                        <i class="fas fa-chevron-down submenu-arrow"></i>
+                    </a>
+                    <ul class="collapse submenu" id="settingsSubmenu">
+                        <li class="submenu-item">
+                            <span class="submenu-header">
+                                <i class="fas fa-language"></i> @AdminResources.Get("Language")
+                            </span>
+                        </li>
+                        <li class="submenu-item">
+                            <form asp-area="" asp-controller="Language" asp-action="Change" method="post" class="language-form">
+                                <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                                <button type="submit" name="culture" value="vi-VN" class="submenu-link @(currentCulture == "vi-VN" ? "active" : "")">
+                                    <i class="fas fa-circle @(currentCulture == "vi-VN" ? "text-success" : "text-muted")"></i>
+                                    @AdminResources.Get("Vietnamese")
+                                </button>
+                            </form>
+                        </li>
+                        <li class="submenu-item">
+                            <form asp-area="" asp-controller="Language" asp-action="Change" method="post" class="language-form">
+                                <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                                <button type="submit" name="culture" value="en-US" class="submenu-link @(currentCulture == "en-US" ? "active" : "")">
+                                    <i class="fas fa-circle @(currentCulture == "en-US" ? "text-success" : "text-muted")"></i>
+                                    @AdminResources.Get("English")
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+
                 <!-- Về trang chủ -->
                 <li class="nav-item">
                     <a class="nav-link" asp-area="Customer" asp-controller="Home" asp-action="Index">
                         <i class="fas fa-home"></i>
-                        <span class="nav-text">Về trang chủ</span>
+                        <span class="nav-text">@AdminResources.Get("BackToHome")</span>
                     </a>
                 </li>
             </ul>
@@ -124,12 +163,15 @@
             </div>
             <div class="header-right">
                 <div class="header-actions">
-                    <!-- Notifications -->
-                    <div class="header-item">
-                        <button class="btn-icon" title="Thông báo">
+                    <!-- Notifications Dropdown -->
+                    <div class="header-item dropdown">
+                        <button class="btn-icon" id="notificationsDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Thông báo">
                             <i class="fas fa-bell"></i>
-                            <span class="badge-notification">5</span>
+                            <span class="badge-notification" id="notificationBadge"></span>
                         </button>
+                        <div class="dropdown-menu dropdown-menu-end notifications-dropdown-menu" aria-labelledby="notificationsDropdown">
+                            @await Component.InvokeAsync("Notifications")
+                        </div>
                     </div>
 
                     <!-- User Menu -->
@@ -139,7 +181,7 @@
                             <span>@User.Identity?.Name</span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="#"><i class="fas fa-user"></i> Tài khoản</a></li>
+                            @* <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Profile"><i class="fas fa-user"></i> Tài khoản</a></li> *@
                             <li><a class="dropdown-item" href="#"><i class="fas fa-cog"></i> Cài đặt</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>

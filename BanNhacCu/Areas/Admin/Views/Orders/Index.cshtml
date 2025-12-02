@@ -231,6 +231,10 @@
                                            class="btn-action btn-action-view" title="Xem chi tiết">
                                             <i class="fas fa-eye"></i>
                                         </a>
+                                        <a asp-area="Admin" asp-controller="Orders" asp-action="ExportInvoice" asp-route-id="@order.MaDonHang"
+                                           class="btn-action btn-action-pdf" title="In hóa đơn PDF" target="_blank">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </a>
                                         @if (order.TrangThaiDonHang != "DaGiao" && order.TrangThaiDonHang != "DaHuy")
                                         {
                                             <a asp-area="Admin" asp-controller="Orders" asp-action="Edit" asp-route-id="@order.MaDonHang"

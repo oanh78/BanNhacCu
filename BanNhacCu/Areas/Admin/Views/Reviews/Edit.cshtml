@@ -1,0 +1,103 @@
+@model BanNhacCu.Models.DanhGium
+@{
+    ViewData["Title"] = "Sửa đánh giá";
+}
+
+<div class="admin-content">
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-edit"></i> Sửa đánh giá
+            </h1>
+            <p class="page-subtitle-modern">Cập nhật đánh giá #@Model.MaDanhGia</p>
+        </div>
+        <div>
+            <a asp-action="Details" asp-route-id="@Model.MaDanhGia" class="btn-modern btn-modern-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <form asp-action="Edit" method="post" class="product-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="MaDanhGia" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="form-card mb-4">
+                    <div class="form-card-header"><i class="fas fa-star"></i> Thông tin đánh giá</div>
+                    <div class="form-card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label-modern">Sản phẩm</label>
+                                <input type="text" value="@Model.MaNhacCuNavigation?.TenNhacCu" class="form-input-modern" readonly style="background: #f0f0f0;" />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label-modern">Người đánh giá</label>
+                                <input type="text" value="@Model.MaNguoiDungNavigation?.HoTen" class="form-input-modern" readonly style="background: #f0f0f0;" />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="DiemDanhGia" class="form-label-modern">Số sao <span class="text-danger">*</span></label>
+                                <select asp-for="DiemDanhGia" class="form-select-modern" required>
+                                    <option value="5">⭐⭐⭐⭐⭐ (5 sao)</option>
+                                    <option value="4">⭐⭐⭐⭐ (4 sao)</option>
+                                    <option value="3">⭐⭐⭐ (3 sao)</option>
+                                    <option value="2">⭐⭐ (2 sao)</option>
+                                    <option value="1">⭐ (1 sao)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="TrangThai" class="form-label-modern">Trạng thái</label>
+                                <div class="form-check form-switch mt-2">
+                                    <input asp-for="TrangThai" class="form-check-input" type="checkbox" style="width: 48px; height: 24px;">
+                                    <label class="form-check-label ms-2">
+                                        <span class="@(Model.TrangThai ? "text-success" : "text-danger") fw-semibold">
+                                            @(Model.TrangThai ? "Đang hiển thị" : "Đã ẩn")
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="NoiDung" class="form-label-modern">Nội dung đánh giá</label>
+                                <textarea asp-for="NoiDung" class="form-textarea-modern" rows="5"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions-bottom">
+                    <button type="submit" class="btn-modern btn-modern-primary">
+                        <i class="fas fa-save"></i> Cập nhật
+                    </button>
+                    <a asp-action="Details" asp-route-id="@Model.MaDanhGia" class="btn-modern btn-modern-info">
+                        <i class="fas fa-eye"></i> Xem chi tiết
+                    </a>
+                    <a asp-action="Index" class="btn-modern btn-modern-secondary">
+                        <i class="fas fa-times"></i> Hủy
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="info-card">
+                    <h6 class="info-card-title"><i class="fas fa-info-circle"></i> Thông tin hệ thống</h6>
+                    <div class="info-card-body">
+                        <div class="info-row">
+                            <span>Mã đánh giá:</span>
+                            <strong>#@Model.MaDanhGia</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Ngày tạo:</span>
+                            <strong>@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

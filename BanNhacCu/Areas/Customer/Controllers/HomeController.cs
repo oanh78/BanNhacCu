@@ -71,6 +71,12 @@ public class HomeController : Controller
         return View();
     }
 
+    // GET: Home/About - Trang Về chúng tôi
+    public IActionResult About()
+    {
+        return View();
+    }
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

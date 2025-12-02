@@ -1,0 +1,125 @@
+@model BanNhacCu.Models.DanhGium
+@{
+    ViewData["Title"] = "Chi tiết đánh giá";
+}
+
+<div class="admin-content">
+    <div class="content-header-modern">
+        <div>
+            <h1 class="page-title-modern">
+                <i class="fas fa-star"></i> Chi tiết đánh giá
+            </h1>
+            <p class="page-subtitle-modern">Đánh giá #@Model.MaDanhGia • @Model.NgayTao.ToString("dd/MM/yyyy")</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.MaDanhGia" class="btn-modern btn-modern-primary">
+                <i class="fas fa-edit"></i> Sửa
+            </a>
+            <a asp-action="Index" class="btn-modern btn-modern-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="details-card mb-4">
+                <div class="details-card-header">
+                    <i class="fas fa-comment-alt"></i> Nội dung đánh giá
+                </div>
+                <div class="details-card-body">
+                    <div class="mb-3">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= Model.DiemDanhGia)
+                            {
+                                <i class="fas fa-star text-warning fa-lg"></i>
+                            }
+                            else
+                            {
+                                <i class="far fa-star text-muted fa-lg"></i>
+                            }
+                        }
+                        <strong class="ms-2">(@Model.DiemDanhGia/5 sao)</strong>
+                    </div>
+                    <div class="detail-item">
+                        <label>Nội dung:</label>
+                        <div class="detail-value" style="white-space: pre-wrap;">@(Model.NoiDung ?? "Không có nội dung")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="info-card mb-3">
+                <h6 class="info-card-title"><i class="fas fa-box"></i> Sản phẩm</h6>
+                <div class="info-card-body">
+                    <div class="info-row">
+                        <span>Tên:</span>
+                        <a asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@Model.MaNhacCu" class="fw-semibold">
+                            @Model.MaNhacCuNavigation?.TenNhacCu
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card mb-3">
+                <h6 class="info-card-title"><i class="fas fa-user"></i> Người đánh giá</h6>
+                <div class="info-card-body">
+                    <div class="info-row">
+                        <span>Họ tên:</span>
+                        <strong>@Model.MaNguoiDungNavigation?.HoTen</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Email:</span>
+                        <strong>@Model.MaNguoiDungNavigation?.Email</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Trạng thái:</span>
+                        @if (Model.TrangThai)
+                        {
+                            <span class="badge-status badge-status-success"><i class="fas fa-eye"></i> Hiển thị</span>
+                        }
+                        else
+                        {
+                            <span class="badge-status badge-status-danger"><i class="fas fa-eye-slash"></i> Đã ẩn</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h6 class="info-card-title"><i class="fas fa-bolt"></i> Thao tác</h6>
+                <div class="info-card-body">
+                    <div class="d-grid gap-2">
+                        @if (Model.TrangThai)
+                        {
+                            <form asp-action="Hide" asp-route-id="@Model.MaDanhGia" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-warning w-100">
+                                    <i class="fas fa-eye-slash"></i> Ẩn đánh giá
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-action="Approve" asp-route-id="@Model.MaDanhGia" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-success w-100">
+                                    <i class="fas fa-eye"></i> Hiện đánh giá
+                                </button>
+                            </form>
+                        }
+                        <form asp-action="Delete" asp-route-id="@Model.MaDanhGia" method="post"
+                              onsubmit="return confirm('Xóa vĩnh viễn? KHÔNG khôi phục!')">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                <i class="fas fa-trash"></i> Xóa vĩnh viễn
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
